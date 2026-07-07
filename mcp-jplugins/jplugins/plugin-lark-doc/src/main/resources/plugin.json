@@ -1,0 +1,89 @@
+{
+  "author" : "LiteKnow官方",
+  "category" : "office",
+  "configSchema" : [ {
+    "description" : "飞书开放平台应用的 App ID",
+    "key" : "app_id",
+    "label" : "App ID",
+    "required" : true,
+    "type" : "string"
+  }, {
+    "description" : "飞书开放平台应用的 App Secret",
+    "key" : "app_secret",
+    "label" : "App Secret",
+    "required" : true,
+    "type" : "password"
+  }, {
+    "default_value" : "https://open.feishu.cn",
+    "description" : "飞书 Open API 基础地址，国内飞书用 https://open.feishu.cn，国际 Lark 用 https://open.larkoffice.com",
+    "key" : "api_base_url",
+    "label" : "API 地址",
+    "required" : false,
+    "type" : "string"
+  } ],
+  "description" : "通过飞书 Open API 创建、获取和更新飞书云文档，支持 Markdown 格式内容",
+  "icon" : "\uD83D\uDCDD",
+  "launchType" : "java",
+  "name" : "飞书云文档",
+  "pluginId" : "lark-doc",
+  "tags" : [ "飞书", "文档", "Lark", "Feishu" ],
+  "toolDefinitions" : [ {
+    "description" : "获取飞书云文档内容，支持飞书文档(doc/docx)和知识库(wiki)的链接格式，包括feishu.cn和larkoffice.com域名",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "lark_doc_url" : {
+          "description" : "云文档的链接，支持飞书文档(doc/docx)和知识库(wiki)的链接格式",
+          "type" : "string"
+        }
+      },
+      "required" : [ "lark_doc_url" ],
+      "type" : "object"
+    },
+    "name" : "get_feishu_doc_content"
+  }, {
+    "description" : "更新飞书云文档内容。支持追加到文档末尾或全量覆盖。内容支持标准 Markdown 语法",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "content" : {
+          "description" : "需要更新到云文档的内容，支持标准的 Markdown 语法。使用清晰的标题层级、列表、表格等保障内容美观，字数在8000以内",
+          "type" : "string"
+        },
+        "lark_doc_url" : {
+          "description" : "云文档的链接，支持飞书文档(doc/docx)和知识库(wiki)的链接格式",
+          "type" : "string"
+        },
+        "type" : {
+          "description" : "文档更新类型，1: 追加到文档末尾，2: 全量覆盖文档",
+          "type" : "integer"
+        }
+      },
+      "required" : [ "content", "lark_doc_url", "type" ],
+      "type" : "object"
+    },
+    "name" : "update_feishu_doc"
+  }, {
+    "description" : "创建飞书云文档，支持 Markdown 格式内容。返回文档标题、URL、文档ID",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "content" : {
+          "description" : "Markdown 格式的云文档内容，使用清晰的标题层级、表格等保障内容美观，字数在8000以内",
+          "type" : "string"
+        },
+        "title" : {
+          "description" : "云文档标题",
+          "type" : "string"
+        }
+      },
+      "required" : [ "title", "content" ],
+      "type" : "object"
+    },
+    "name" : "create_feishu_doc"
+  } ],
+  "version" : "1.0.0"
+}

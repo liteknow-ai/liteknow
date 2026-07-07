@@ -1,0 +1,37 @@
+{
+  "pluginId": "ocr-recognition",
+  "name": "OCR 识别",
+  "version": "1.0.0",
+  "description": "基于 PaddleOCR 的文字识别插件，支持版面分析、表格识别和 PDF 解析",
+  "author": "LiteKnow官方",
+  "category": "media",
+  "icon": "📷",
+  "tags": ["OCR", "文字识别", "PaddleOCR", "版面分析"],
+  "configSchema": [
+    {
+      "key": "use_gpu",
+      "label": "使用 GPU",
+      "type": "select",
+      "required": false,
+      "defaultValue": "true",
+      "options": [
+        { "label": "是", "value": "true" },
+        { "label": "否", "value": "false" }
+      ],
+      "description": "是否使用 GPU 加速，如果 GPU 不可用会自动回退到 CPU"
+    },
+    {
+      "key": "lang",
+      "label": "识别语言",
+      "type": "select",
+      "required": false,
+      "defaultValue": "ch",
+      "options": [
+        { "label": "中文", "value": "ch" },
+        { "label": "英文", "value": "en" },
+        { "label": "中英文混合", "value": "ch_en" }
+      ],
+      "description": "OCR 识别语言"
+    }
+  ]
+}

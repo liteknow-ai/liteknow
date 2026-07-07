@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 780" font-family="'Segoe UI','Microsoft YaHei',system-ui,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8faff"/><stop offset="100%" stop-color="#eef2f9"/>
+    </linearGradient>
+    <filter id="s"><feDropShadow dx="0" dy="1.5" stdDeviation="3" flood-opacity="0.1"/></filter>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0,0 8,3 0,6" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrB" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0,0 8,3 0,6" fill="#3b82f6"/>
+    </marker>
+  </defs>
+  <rect width="960" height="780" fill="url(#bg)" rx="12"/>
+  <text x="480" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="#1e293b">LiteKnow RAG 全链路数据流向</text>
+  <text x="480" y="56" text-anchor="middle" font-size="12" fill="#64748b">文档接入 → 解析 → 分块 → 元数据增强 → 向量化 → 混合检索</text>
+
+  <!-- ===== 阶段1: 文档输入 ===== -->
+  <rect x="20" y="75" width="920" height="62" rx="10" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="60" y="98" font-size="11" fill="#64748b" font-weight="600">📥 文档输入</text>
+  <rect x="120" y="86" width="68" height="36" rx="8" fill="#6366f1" filter="url(#s)"/>
+  <text x="154" y="109" text-anchor="middle" font-size="10" fill="#fff">PDF</text>
+  <rect x="198" y="86" width="68" height="36" rx="8" fill="#6366f1" filter="url(#s)"/>
+  <text x="232" y="109" text-anchor="middle" font-size="10" fill="#fff">Word</text>
+  <rect x="276" y="86" width="68" height="36" rx="8" fill="#6366f1" filter="url(#s)"/>
+  <text x="310" y="109" text-anchor="middle" font-size="10" fill="#fff">Excel</text>
+  <rect x="354" y="86" width="68" height="36" rx="8" fill="#6366f1" filter="url(#s)"/>
+  <text x="388" y="109" text-anchor="middle" font-size="10" fill="#fff">PPT</text>
+  <rect x="432" y="86" width="68" height="36" rx="8" fill="#6366f1" filter="url(#s)"/>
+  <text x="466" y="109" text-anchor="middle" font-size="10" fill="#fff">MD</text>
+  <rect x="510" y="86" width="68" height="36" rx="8" fill="#6366f1" filter="url(#s)"/>
+  <text x="544" y="109" text-anchor="middle" font-size="10" fill="#fff">TXT</text>
+  <rect x="588" y="86" width="68" height="36" rx="8" fill="#6366f1" filter="url(#s)"/>
+  <text x="622" y="109" text-anchor="middle" font-size="10" fill="#fff">JSON</text>
+  <!-- 流式解析标签 -->
+  <rect x="700" y="86" width="220" height="36" rx="8" fill="#8b5cf6" filter="url(#s)"/>
+  <text x="810" y="104" text-anchor="middle" font-size="9" fill="#fff" font-weight="600">流式解析 + 二次加载(防OOM)</text>
+
+  <!-- 箭头 -->
+  <line x1="480" y1="140" x2="480" y2="158" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ===== 阶段2: 解析层 ===== -->
+  <rect x="20" y="162" width="920" height="82" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="60" y="185" font-size="11" fill="#3b82f6" font-weight="600">🔍 解析层</text>
+  <rect x="120" y="175" width="100" height="30" rx="6" fill="#3b82f6" filter="url(#s)"/>
+  <text x="170" y="194" text-anchor="middle" font-size="9" fill="#fff">NativeParser</text>
+  <rect x="232" y="175" width="100" height="30" rx="6" fill="#3b82f6" filter="url(#s)"/>
+  <text x="282" y="194" text-anchor="middle" font-size="9" fill="#fff">MinerUParser</text>
+  <rect x="344" y="175" width="100" height="30" rx="6" fill="#3b82f6" filter="url(#s)"/>
+  <text x="394" y="194" text-anchor="middle" font-size="9" fill="#fff">DoclingParser</text>
+  <rect x="456" y="175" width="100" height="30" rx="6" fill="#0ea5e9" filter="url(#s)"/>
+  <text x="506" y="194" text-anchor="middle" font-size="9" fill="#fff">AutoRouter</text>
+
+  <!-- Fallback链 -->
+  <text x="620" y="185" font-size="9" fill="#64748b">三级降级:</text>
+  <text x="620" y="200" font-size="9" fill="#ef4444">Native → MinerU → Docling</text>
+
+  <!-- 输出：StructuredDoc -->
+  <rect x="790" y="175" width="130" height="30" rx="6" fill="#1e40af" filter="url(#s)"/>
+  <text x="855" y="194" text-anchor="middle" font-size="9" fill="#fff" font-weight="600">StructuredDoc 中间模型</text>
+
+  <text x="480" y="230" text-anchor="middle" font-size="9" fill="#64748b">headings · sections · tables · images · equations · metadata</text>
+
+  <!-- 箭头 -->
+  <line x1="480" y1="247" x2="480" y2="268" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ===== 阶段3: 分块层 ===== -->
+  <rect x="20" y="272" width="920" height="95" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="60" y="296" font-size="11" fill="#059669" font-weight="600">✂️ 分块层</text>
+
+  <rect x="120" y="285" width="130" height="30" rx="6" fill="#059669" filter="url(#s)"/>
+  <text x="185" y="304" text-anchor="middle" font-size="9" fill="#fff">P1 表格原子 TableAtomic</text>
+  <rect x="262" y="285" width="130" height="30" rx="6" fill="#10b981" filter="url(#s)"/>
+  <text x="327" y="304" text-anchor="middle" font-size="9" fill="#fff">P2 幻灯片 SlidePage</text>
+  <rect x="404" y="285" width="148" height="30" rx="6" fill="#34d399" filter="url(#s)"/>
+  <text x="478" y="304" text-anchor="middle" font-size="9" fill="#fff">P3 层级结构 Hierarchy</text>
+  <rect x="564" y="285" width="140" height="30" rx="6" fill="#6ee7b7" filter="url(#s)"/>
+  <text x="634" y="304" text-anchor="middle" font-size="9" fill="#065f46">P4 段落平铺 Paragraph</text>
+  <rect x="716" y="285" width="148" height="30" rx="6" fill="#a7f3d0" filter="url(#s)"/>
+  <text x="790" y="304" text-anchor="middle" font-size="9" fill="#065f46">P5 语义智能 Semantic</text>
+
+  <text x="220" y="340" text-anchor="middle" font-size="9" fill="#64748b">跨页合并: 表格+表头继承 | 图片续接 | 公式续接 | 段落续接</text>
+  <text x="650" y="340" text-anchor="middle" font-size="9" fill="#64748b">配置: TARGET=1500  OVERLAP=200  表头保留  行级重叠</text>
+
+  <!-- 输出：Chunk -->
+  <rect x="870" y="310" width="60" height="24" rx="6" fill="#065f46" filter="url(#s)"/>
+  <text x="900" y="326" text-anchor="middle" font-size="9" fill="#fff" font-weight="600">Chunk[]</text>
+
+  <!-- 箭头 -->
+  <line x1="480" y1="370" x2="480" y2="390" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ===== 阶段4: 元数据增强 ===== -->
+  <rect x="20" y="394" width="920" height="60" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+  <text x="60" y="418" font-size="11" fill="#d97706" font-weight="600">🏷️ 元数据增强</text>
+  <rect x="160" y="405" width="88" height="28" rx="6" fill="#f59e0b" filter="url(#s)"/>
+  <text x="204" y="423" text-anchor="middle" font-size="9" fill="#fff">基础标识</text>
+  <rect x="260" y="405" width="88" height="28" rx="6" fill="#f59e0b" filter="url(#s)"/>
+  <text x="304" y="423" text-anchor="middle" font-size="9" fill="#fff">层级上下文</text>
+  <rect x="360" y="405" width="88" height="28" rx="6" fill="#f59e0b" filter="url(#s)"/>
+  <text x="404" y="423" text-anchor="middle" font-size="9" fill="#fff">内容属性</text>
+  <rect x="460" y="405" width="88" height="28" rx="6" fill="#f59e0b" filter="url(#s)"/>
+  <text x="504" y="423" text-anchor="middle" font-size="9" fill="#fff">表格专属</text>
+  <rect x="560" y="405" width="88" height="28" rx="6" fill="#f59e0b" filter="url(#s)"/>
+  <text x="604" y="423" text-anchor="middle" font-size="9" fill="#fff">位置信息</text>
+  <rect x="660" y="405" width="100" height="28" rx="6" fill="#f59e0b" filter="url(#s)"/>
+  <text x="710" y="423" text-anchor="middle" font-size="9" fill="#fff">质量校验</text>
+  <text x="830" y="418" font-size="9" fill="#d97706">标准化 Chunk 输出</text>
+
+  <!-- 箭头 -->
+  <line x1="480" y1="457" x2="480" y2="478" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ===== 阶段5: 向量化 ===== -->
+  <rect x="20" y="482" width="920" height="72" rx="10" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1"/>
+  <text x="60" y="506" font-size="11" fill="#7c3aed" font-weight="600">🧮 向量化 + 存储</text>
+
+  <!-- 轻量化 -->
+  <rect x="120" y="495" width="200" height="44" rx="8" fill="#8b5cf6" filter="url(#s)"/>
+  <text x="220" y="514" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">轻量化方案</text>
+  <text x="220" y="530" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.8)">BGE-Large-ZH → Chroma</text>
+
+  <!-- 企业级 -->
+  <rect x="350" y="495" width="200" height="44" rx="8" fill="#059669" filter="url(#s)"/>
+  <text x="450" y="514" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">企业级方案</text>
+  <text x="450" y="530" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.8)">BGE-M3 → Milvus</text>
+
+  <!-- BM25 -->
+  <rect x="580" y="495" width="160" height="44" rx="8" fill="#64748b" filter="url(#s)"/>
+  <text x="660" y="514" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">BM25 稀疏索引</text>
+  <text x="660" y="530" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.8)">关键词召回</text>
+
+  <!-- 全链路量化 -->
+  <rect x="780" y="495" width="140" height="44" rx="8" fill="#dc2626" filter="url(#s)"/>
+  <text x="850" y="514" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">全链路量化</text>
+  <text x="850" y="530" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.8)">AWQ/GPTQ 4/8-bit</text>
+
+  <!-- 箭头 -->
+  <line x1="480" y1="556" x2="480" y2="578" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ===== 阶段6: 混合检索 ===== -->
+  <rect x="20" y="582" width="920" height="185" rx="10" fill="#f0f9ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="60" y="606" font-size="11" fill="#1d4ed8" font-weight="600">🔎 混合检索 + RRF 融合</text>
+
+  <!-- 查询输入 -->
+  <rect x="120" y="618" width="100" height="30" rx="6" fill="#1d4ed8" filter="url(#s)"/>
+  <text x="170" y="637" text-anchor="middle" font-size="10" fill="#fff">用户 Query</text>
+
+  <!-- 向量检索 -->
+  <line x1="220" y1="633" x2="270" y2="633" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="275" y="618" width="130" height="30" rx="6" fill="#7c3aed" filter="url(#s)"/>
+  <text x="340" y="637" text-anchor="middle" font-size="9" fill="#fff">向量检索 (Embedding)</text>
+
+  <!-- BM25检索 -->
+  <rect x="275" y="658" width="130" height="30" rx="6" fill="#64748b" filter="url(#s)"/>
+  <text x="340" y="677" text-anchor="middle" font-size="9" fill="#fff">BM25 检索 (关键词)</text>
+
+  <!-- RRF融合 -->
+  <line x1="405" y1="633" x2="460" y2="648" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="405" y1="673" x2="460" y2="658" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="465" y="635" width="140" height="40" rx="8" fill="#2563eb" filter="url(#s)"/>
+  <text x="535" y="653" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">RRF 融合</text>
+  <text x="535" y="667" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.8)">k=60  Σ1/(rank+k)</text>
+
+  <!-- Rerank -->
+  <line x1="605" y1="655" x2="650" y2="655" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="655" y="638" width="120" height="34" rx="6" fill="#dc2626" filter="url(#s)"/>
+  <text x="715" y="654" text-anchor="middle" font-size="9" fill="#fff" font-weight="600">Rerank 精排</text>
+  <text x="715" y="666" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.8)">bge-reranker-v2</text>
+  <text x="715" y="628" text-anchor="middle" font-size="8" fill="#dc2626">⚠️ 仅思考模式</text>
+
+  <!-- LLM生成 -->
+  <line x1="775" y1="655" x2="820" y2="655" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="825" y="635" width="100" height="40" rx="8" fill="#1e40af" filter="url(#s)"/>
+  <text x="875" y="653" text-anchor="middle" font-size="9" fill="#fff" font-weight="600">LLM 生成</text>
+  <text x="875" y="667" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.8)">Qwen2-7B/14B</text>
+
+  <!-- 双模式说明 -->
+  <rect x="120" y="715" width="340" height="40" rx="8" fill="#8b5cf6" filter="url(#s)"/>
+  <text x="290" y="733" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">非思考模式: Query → 向量+BM25 → RRF → 生成</text>
+  <text x="290" y="747" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.7)">快速路径 · 延迟优先</text>
+
+  <rect x="500" y="715" width="380" height="40" rx="8" fill="#059669" filter="url(#s)"/>
+  <text x="690" y="733" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">思考模式: 多Query → RRF粗排 → Rerank精排 → 生成</text>
+  <text x="690" y="747" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.7)">深度路径 · 质量优先</text>
+</svg>

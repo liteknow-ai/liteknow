@@ -1,0 +1,42 @@
+{
+  "author" : "LiteKnow官方",
+  "category" : "system",
+  "configSchema" : [ ],
+  "description" : "发送 HTTP 请求调用外部 REST API，支持自定义请求头和超时",
+  "icon" : "\uD83C\uDF10",
+  "name" : "HTTP 请求插件",
+  "pluginId" : "httpclient",
+  "tags" : [ "HTTP", "API", "请求" ],
+  "toolDefinitions" : [ {
+    "description" : "发送 HTTP 请求调用外部 REST API",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "body" : {
+          "description" : "请求体（JSON 对象）"
+        },
+        "headers" : {
+          "description" : "请求头，键值对",
+          "type" : "object"
+        },
+        "method" : {
+          "description" : "HTTP 方法：GET/POST/PUT/DELETE",
+          "type" : "string"
+        },
+        "timeout" : {
+          "description" : "超时秒数",
+          "type" : "integer"
+        },
+        "url" : {
+          "description" : "请求 URL",
+          "type" : "string"
+        }
+      },
+      "required" : [ "url", "method", "headers", "body", "timeout" ],
+      "type" : "object"
+    },
+    "name" : "http_request"
+  } ],
+  "version" : "1.0.0"
+}

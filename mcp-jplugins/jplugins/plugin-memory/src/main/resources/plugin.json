@@ -1,0 +1,77 @@
+{
+  "author" : "LiteKnow官方",
+  "category" : "system",
+  "configSchema" : [ ],
+  "description" : "提供记忆读写和会话历史搜索功能",
+  "icon" : "\uD83E\uDDE0",
+  "name" : "记忆插件",
+  "pluginId" : "memory",
+  "tags" : [ "记忆", "会话", "历史" ],
+  "toolDefinitions" : [ {
+    "description" : "搜索之前记住的信息。适合：回忆用户偏好、查看历史事实、查找之前讨论的内容。",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "limit" : {
+          "description" : "最多返回条数，默认5",
+          "type" : "integer"
+        },
+        "memoryType" : {
+          "description" : "过滤类型：preference/fact/business_rule/空=全部",
+          "type" : "string"
+        },
+        "query" : {
+          "description" : "搜索关键词，必填",
+          "type" : "string"
+        }
+      },
+      "required" : [ "query", "memoryType", "limit" ],
+      "type" : "object"
+    },
+    "name" : "memory_read"
+  }, {
+    "description" : "记住一个重要信息，供未来对话使用。适合：用户偏好、关键事实、业务规则。",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "content" : {
+          "description" : "要记住的内容",
+          "type" : "string"
+        },
+        "importance" : {
+          "description" : "重要性 1-10，>=8 每次对话自动注入",
+          "type" : "integer"
+        },
+        "memoryType" : {
+          "description" : "记忆类型：preference/fact/business_rule",
+          "type" : "string"
+        }
+      },
+      "required" : [ "content", "memoryType", "importance" ],
+      "type" : "object"
+    },
+    "name" : "memory_write"
+  }, {
+    "description" : "搜索当前用户的历史对话记录，用于回答「上次提到的 XX 是什么」这类问题。",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "limit" : {
+          "description" : "返回条数，默认5",
+          "type" : "integer"
+        },
+        "query" : {
+          "description" : "搜索关键词，必填",
+          "type" : "string"
+        }
+      },
+      "required" : [ "query", "limit" ],
+      "type" : "object"
+    },
+    "name" : "session_search"
+  } ],
+  "version" : "1.0.0"
+}

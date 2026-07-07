@@ -1,0 +1,279 @@
+# ============================================================
+# Server 配置
+# ============================================================
+server:
+  port: 8080                         # 服务端口
+  servlet:
+    context-path: /api               # API 上下文路径
+
+# ============================================================
+# Spring 基础配置
+# ============================================================
+spring:
+  profiles:
+    active: dev                      # 激活的 profile（dev / prod）
+
+  servlet:
+    multipart:
+      max-file-size: 200MB           # 单文件上传上限
+      max-request-size: 200MB        # 单次请求总大小上限
+      file-size-threshold: 0         # 立即写入临时文件，避免大文件OOM
+      location: ${java.io.tmpdir}    # 上传文件临时目录
+
+  # ============================================================
+  # Flyway（数据库版本迁移）
+  # ============================================================
+  flyway:
+    enabled: true                      # 各 profile 配置自己的 locations
+
+# ============================================================
+# MyBatis-Plus 配置
+# ============================================================
+mybatis-plus:
+  mapper-locations: classpath:mapper/**/*.xml   # Mapper XML 路径
+  type-aliases-package: com.ailite.model.entity  # 实体类别名包
+  configuration:
+    map-underscore-to-camel-case: true           # 下划线→驼峰自动映射
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl   # SQL 日志通过 SLF4J 输出（由 logging.level 控制）
+  global-config:
+    db-config:
+      id-type: assign_id             # 主键策略：雪花算法（SQLite 无自增时使用）
+      logic-delete-field: deleted    # 逻辑删除字段名
+      logic-delete-value: 1          # 已删除标识
+      logic-not-delete-value: 0      # 未删除标识
+
+# ============================================================
+# LiteKnow 业务配置
+# ============================================================
+ailite:
+
+  # ----- MCP 内部通信 -----
+  mcp:
+    internal-token: ${MCP_INTERNAL_TOKEN:CHANGE_ME_MCP_TOKEN}  # 插件回调鉴权 Token（生产务必修改）
+
+  # ----- JWT -----
+  jwt:
+    secret: ${JWT_SECRET:ailite-jwt-secret-key-2024-must-be-at-least-256-bits-long-for-hs256}  # 签名密钥（至少256位，生产务必通过环境变量注入）
+    expiration: 86400000            # Token 过期时间（毫秒，默认24h）
+
+  # ----- 内部鉴权 -----
+  auth:
+    ak: liteknow-internal           # Access Key
+    sk: ${AILITE_SK:CHANGE_ME_SK}    # Secret Key（生产环境务必修改）
+
+  # ----- 文件上传 -----
+  upload:
+    path: ./uploads                  # 上传文件存储根目录
+
+  # ----- Python AI 服务 -----
+  ai-service:
+    url: http://localhost:8000       # Python AI Service 地址
+
+  # ----- Python RAG 检索服务 -----
+  python-rag:
+    url: http://localhost:8000       # RAG 服务地址
+    timeout: 30000                   # 请求超时（毫秒）
+
+  # ----- 回调地址 -----
+  callback:
+    base-url: http://localhost:${server.port}/api  # Agent 回调基础地址
+
+  # ----- Ollama 本地模型 -----
+  ollama:
+    host: http://localhost:11434     # Ollama 服务地址
+    mirror: ''                      # 下载镜像（留空使用默认源，国内可配镜像加速）
+
+  # ----- AgentScope 配置（ReAct 循环）-----
+  agentscope:
+    workspace: ${user.home}/.liteknow/agentscope  # AgentScope 工作区根目录，按 user/agent 隔离
+    model:
+      default: qwen2.5:7b            # 默认模型名称（DB 配置缺失时的兜底）
+      openai-base-url: http://localhost:11434/v1   # OpenAI 兼容 API 地址（默认指向 Ollama）
+      ollama-base-url: ${ailite.ollama.host}       # Ollama 专用地址，继承 ollama.host
+      api-key: EMPTY                 # API Key（Ollama 无需 Key）
+      num-ctx: 8192                  # 模型上下文窗口(token 数)，减小可降低显存占用，增大可容纳更长对话
+
+  # ----- 技能存储 -----
+  skill:
+    storage:
+      package-prefix: skills        # 技能包在对象存储中的路径前缀
+
+
+# ============================================================
+# LiteKnow 技能市场（Git 仓库同步）
+# ============================================================
+liteknow:
+  skill:
+    git-repository:
+      local-path: ./workspace/git-skills  # 本地克隆目录
+      auto-sync-enabled: true             # 自动同步开关
+      sync-interval-sec: 3600             # 同步间隔（秒），默认 1 小时
+      conflict-strategy: skip             # 同名冲突策略: skip/override/rename
+      branch: main                        # Git 仓库分支
+      timeout-sec: 120                    # 同步超时（秒）
+
+    # ----- 技能市场 Hub 导入 -----
+    hub:
+      allowed-prefixes:                  # URL 白名单前缀（为空则不限制）
+        - https://raw.githubusercontent.com/
+        - https://github.com/
+        - https://skills.sh/
+      timeout-sec: 15                    # HTTP 获取超时（秒）
+
+  # ----- LLM 兜底模型 -----
+  llm:
+    fallback:
+      provider: ollama               # 模型供应商（ollama / openai）
+      base-url: http://localhost:11434  # API 端点地址
+      model: qwen2:7b-instruct-q4_K_M  # 模型名称
+      temperature: 0.7               # 采样温度
+      max-tokens: 2048               # 最大输出 Token 数
+
+  # ----- LLM 可观测日志 -----
+  observability:
+    llm:
+      enabled: true                  # 是否启用 Spring AI LLM 交互 info 摘要日志，单位：布尔值，默认 true
+      log-prompt: true               # 是否打印 LLM 输入 prompt 摘要，单位：布尔值，默认 true
+      log-completion: true           # 是否打印 LLM 输出 completion 摘要，单位：布尔值，默认 true
+      log-tool-arguments: true       # 是否打印工具调用入参摘要，单位：布尔值，默认 true
+      log-tool-result: false         # 是否打印工具返回结果摘要，单位：布尔值，默认 false
+      max-text-length: 600           # prompt/completion 单段日志截断长度，单位：字符数，默认 600
+      max-tool-text-length: 300      # tool arguments/result 单段日志截断长度，单位：字符数，默认 300
+
+  # ----- S3 对象存储（MinIO）-----
+  s3:
+    endpoint: http://localhost:9000  # S3 服务地址
+    access-key: ${AILITE_S3_ACCESS_KEY:minioadmin}  # 访问密钥（生产通过环境变量修改）
+    secret-key: ${AILITE_S3_SECRET_KEY:minioadmin}  # 密钥（生产通过环境变量修改）
+    bucket: liteknow-documents       # 存储桶名
+
+  # ----- 运行时模式（local=本地开发 / remote=分布式部署）-----
+  runtime:
+    mode: remote                     # 运行模式标识，前端通过 /api/runtime/mode 获取，用于区分本地/云端功能入口
+
+  # ----- 异步任务 -----
+  job:
+    poll-interval-ms: 5000           # 任务轮询间隔（毫秒）
+    batch-size: 3                    # 每次批处理任务数
+    max-retries: 3                   # 最大重试次数
+
+  # ============================================================
+  # 意图识别（三阶段：关键词 → Embedding → LLM 兜底）
+  # ============================================================
+  intent:
+    enabled: true                    # 总开关
+
+    # ----- 阶段1：关键词匹配（本地内存，零依赖）-----
+    keyword:
+      enabled: true                  # 开关
+      refresh-interval: 300s         # 关键词字典热加载间隔
+      max-keywords-per-scenario: 50  # 每个场景最大关键词数
+
+    # ----- 阶段2：Embedding 向量匹配（需模型服务）-----
+    embedding:
+      enabled: false                 # 开关
+      model: text-embedding-v3       # embedding 模型名
+      dimension: 384                 # 向量维度
+      threshold: 0.7                 # 余弦相似度阈值（低于此值视为不匹配）
+      index-refresh-interval: 600s   # 索引热加载间隔
+      cache-size: 10000              # 本地缓存容量
+
+    # ----- 阶段3：LLM 兜底分类（前两阶段均未命中时启用）-----
+    llm:
+      enabled: true                  # 开关
+      model: default                 # 模型标识
+      timeout: 5000ms                # 单次调用超时
+      max-retries: 1                 # 失败重试次数
+      history-windows: 3             # 分类时带入的历史轮数
+
+    # ----- 对话上下文（低置信度时继承上轮意图）-----
+    context:
+      enabled: true                  # 开关
+      max-history: 5                 # 缓存的最大历史轮数
+      session-ttl: 30m               # 上下文会话 TTL
+      inherit-on-low-confidence: true # 低置信度时继承上轮意图
+
+    # ----- 自愈（低置信度自动重试/重新分类）-----
+    self-healing:
+      enabled: true                  # 开关
+      retry-threshold: 3             # 连续低置信触发的阈值次数
+      reclassify-prompt: "之前的意图分类可能不准，请重新分析用户的实际需求"
+      max-reclassify-times: 2        # 最大重新分类次数
+
+    # ----- 工具搜索（按函数名/描述匹配意图）-----
+    tool-search:
+      enabled: false                 # 开关
+      max-results: 5                 # 结果数上限
+      search-fields: ["name", "description", "param_names"]  # 检索字段
+
+    # ----- 监控与日志 -----
+    monitoring:
+      log-mismatches: true           # 记录分类不匹配日志
+      slow-threshold: 500ms          # 慢调用阈值
+      report-phase-ratio: true       # 输出各阶段耗时占比
+
+  # ============================================================
+  # 记忆系统（L1 短期 / L2 长期 / L3 会话）
+  # ============================================================
+  memory:
+    # ----- L1 短期记忆（ConcurrentHashMap）-----
+    short-term:
+      ttl-ms: 3600000                # TTL（毫秒，默认1h）
+      max-turns-before-compress: 20  # 触发压缩的轮数阈值
+      max-tokens-per-inject: 2000    # 每次注入的最大 Token 数
+      ttl-check-interval-ms: 300000  # 过期清理间隔（毫秒）
+
+    # ----- L2 长期记忆（MySQL）-----
+    long-term:
+      max-inject-count: 5            # 每次注入的最大记忆条数
+      high-importance-threshold: 8   # 重要度阈值（>=此值长期保存）
+      default-ttl-days: 30           # 默认 TTL（天）
+      decay-rate: 0.9                # 记忆衰减系数
+
+    # ----- L3 会话检索 -----
+    session-search:
+      default-result-limit: 5        # 默认返回条数上限
+
+    # ----- 记忆提取 -----
+    extraction:
+      min-confidence: 0.6            # 提取最小置信度
+      llm-model: "default"           # 提取用的 LLM 模型
+
+  # ============================================================
+  # XXL-Job 分布式调度
+  # ============================================================
+  xxl-job:
+    enabled: false                     # 总开关（未部署 admin 时关闭）
+    admin-addresses: http://localhost:8088/xxl-job-admin  # Admin 地址（逗号分隔）
+    access-token: default_token        # 通信 Token
+    executor:
+      appname: ailite-executor         # 执行器 AppName
+      port: 9999                       # 执行器端口（与 server.port 不同）
+      log-path: ./logs/xxl-job/jobhandler/  # 调度日志路径
+      log-retention-days: 30           # 调度日志保留天数
+
+  # ============================================================
+  # Agent 编排
+  # ============================================================
+  orchestration:
+    # ----- 知识检索 -----
+    retrieval:
+      top-k: 5                       # L2 预检索数量
+      knowledge-base-id: 0           # 默认知识库 ID
+      l2-confidence-threshold: 0.7   # L2 触发置信度阈值
+      l1-enabled: true               # L1 工具模式开关
+
+    # ----- 团队意图匹配（Expert Team 路由）-----
+    team-intent:
+      analysis: 分析,对比,评估,调查,研究,报告
+      creative: 创作,写,设计,文案,策划,创意
+      coding: 代码,编程,开发,bug,调试,部署
+      qa: 问答,咨询,查询,解释,定义,什么
+
+# ============================================================
+# 日志级别
+# ============================================================
+logging:
+  level:
+    com.ailite: debug                # ailite 包日志级别（生产建议改为 info）
+    io.agentscope: INFO

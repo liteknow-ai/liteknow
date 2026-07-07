@@ -1,0 +1,54 @@
+{
+  "pluginId": "audio-transcription",
+  "name": "录音转写",
+  "version": "1.0.0",
+  "description": "基于 FunASR / WhisperX 的语音转写插件，支持说话人分离和标点恢复",
+  "author": "LiteKnow官方",
+  "category": "media",
+  "icon": "🎤",
+  "tags": ["语音", "转写", "ASR", "FunASR", "WhisperX"],
+  "configSchema": [
+    {
+      "key": "engine",
+      "label": "转写引擎",
+      "type": "select",
+      "required": true,
+      "defaultValue": "funasr",
+      "options": [
+        { "label": "FunASR (阿里语音识别，支持CPU)", "value": "funasr" },
+        { "label": "WhisperX (本地GPU)", "value": "whisperx" }
+      ],
+      "description": "选择语音转写引擎。FunASR 基于阿里达摩院 Paraformer，中文效果好，可在 CPU 运行"
+    },
+    {
+      "key": "whisperx_model_size",
+      "label": "WhisperX 模型大小",
+      "type": "select",
+      "required": false,
+      "defaultValue": "small",
+      "options": [
+        { "label": "Tiny", "value": "tiny" },
+        { "label": "Base", "value": "base" },
+        { "label": "Small", "value": "small" },
+        { "label": "Medium", "value": "medium" },
+        { "label": "Large-v3", "value": "large-v3" }
+      ],
+      "visibleWhen": { "field": "engine", "equals": "whisperx" },
+      "description": "仅在引擎为 WhisperX 时生效"
+    },
+    {
+      "key": "funasr_model",
+      "label": "FunASR 模型",
+      "type": "select",
+      "required": false,
+      "defaultValue": "paraformer-zh",
+      "options": [
+        { "label": "Paraformer-ZH (中文)", "value": "paraformer-zh" },
+        { "label": "Paraformer-EN (英文)", "value": "paraformer-en" },
+        { "label": "SenseVoiceSmall (多语言)", "value": "iic/SenseVoiceSmall" }
+      ],
+      "visibleWhen": { "field": "engine", "equals": "funasr" },
+      "description": "仅在引擎为 FunASR 时生效"
+    }
+  ]
+}

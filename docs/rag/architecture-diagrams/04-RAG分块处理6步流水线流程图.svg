@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1050" font-family="'Segoe UI','Microsoft YaHei',system-ui,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/><stop offset="100%" stop-color="#ecfdf5"/>
+    </linearGradient>
+    <filter id="s"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.1"/></filter>
+    <marker id="arr" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0,0 10,3.5 0,7" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrR" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0,0 10,3.5 0,7" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect width="900" height="1050" fill="url(#bg)" rx="12"/>
+  <text x="450" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#1e293b">RAG 分块处理 6 步流水线</text>
+  <text x="450" y="58" text-anchor="middle" font-size="12" fill="#64748b">CheckpointManager 断点续传 · 三级降级 Fallback</text>
+
+  <!-- ===== Step 1: 文档类型检测 ===== -->
+  <rect x="150" y="80" width="600" height="80" rx="12" fill="#6366f1" filter="url(#s)"/>
+  <circle cx="195" cy="108" r="16" fill="rgba(255,255,255,0.25)"/>
+  <text x="195" y="113" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">1</text>
+  <text x="460" y="110" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">文档类型检测</text>
+  <text x="460" y="135" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.8)">文件后缀 + Magic Number 双重校验 → 确定 document_type</text>
+  <!-- Checkpoint -->
+  <rect x="710" y="92" width="120" height="30" rx="8" fill="#f59e0b" filter="url(#s)"/>
+  <text x="770" y="112" text-anchor="middle" font-size="9" fill="#fff" font-weight="600">📍 CP: type_detected</text>
+
+  <!-- 箭头 -->
+  <line x1="450" y1="164" x2="450" y2="190" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ===== Step 2: 解析器选择 ===== -->
+  <rect x="150" y="195" width="600" height="80" rx="12" fill="#3b82f6" filter="url(#s)"/>
+  <circle cx="195" cy="223" r="16" fill="rgba(255,255,255,0.25)"/>
+  <text x="195" y="228" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">2</text>
+  <text x="460" y="225" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">解析器选择</text>
+  <text x="460" y="250" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.8)">Auto 模式: 文档特征 → 智能分流 Native / MinerU / Docling</text>
+  <rect x="710" y="207" width="120" height="30" rx="8" fill="#f59e0b" filter="url(#s)"/>
+  <text x="770" y="227" text-anchor="middle" font-size="9" fill="#fff" font-weight="600">📍 CP: parser_selected</text>
+
+  <!-- 箭头 -->
+  <line x1="450" y1="279" x2="450" y2="305" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ===== Step 3: 解析(含Fallback) ===== -->
+  <rect x="150" y="310" width="600" height="130" rx="12" fill="#0ea5e9" filter="url(#s)"/>
+  <circle cx="195" cy="340" r="16" fill="rgba(255,255,255,0.25)"/>
+  <text x="195" y="345" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">3</text>
+  <text x="460" y="340" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">文档解析 (含三级降级 Fallback)</text>
+
+  <!-- 三级降级链 -->
+  <rect x="190" y="358" width="150" height="32" rx="6" fill="rgba(255,255,255,0.25)"/>
+  <text x="265" y="379" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">① Native 原生解析</text>
+  <line x1="340" y1="374" x2="360" y2="374" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="365" y="358" width="140" height="32" rx="6" fill="rgba(255,255,255,0.2)"/>
+  <text x="435" y="379" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">② MinerU 深度解析</text>
+  <line x1="505" y1="374" x2="525" y2="374" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="530" y="358" width="140" height="32" rx="6" fill="rgba(255,255,255,0.15)"/>
+  <text x="600" y="379" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">③ Docling 通用解析</text>
+
+  <text x="460" y="418" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.7)">解析失败自动降级 · 跨页合并(表格+表头继承/图片/公式) · 流式解析防OOM</text>
+
+  <rect x="710" y="360" width="120" height="30" rx="8" fill="#f59e0b" filter="url(#s)"/>
+  <text x="770" y="380" text-anchor="middle" font-size="9" fill="#fff" font-weight="600">📍 CP: parsed</text>
+
+  <!-- 输出标签 -->
+  <rect x="720" y="400" width="130" height="24" rx="6" fill="#1e40af" filter="url(#s)"/>
+  <text x="785" y="416" text-anchor="middle" font-size="9" fill="#fff" font-weight="600">→ StructuredDoc</text>
+
+  <!-- 箭头 -->
+  <line x1="450" y1="444" x2="450" y2="470" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ===== Step 4: 语义类型检测 ===== -->
+  <rect x="150" y="475" width="600" height="80" rx="12" fill="#14b8a6" filter="url(#s)"/>
+  <circle cx="195" cy="503" r="16" fill="rgba(255,255,255,0.25)"/>
+  <text x="195" y="508" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">4</text>
+  <text x="460" y="505" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">语义类型检测</text>
+  <text x="460" y="530" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.8)">基于 StructuredDoc 结构特征 → 判定最佳分块策略类型</text>
+  <rect x="710" y="487" width="120" height="30" rx="8" fill="#f59e0b" filter="url(#s)"/>
+  <text x="770" y="507" text-anchor="middle" font-size="9" fill="#fff" font-weight="600">📍 CP: semantic_typed</text>
+
+  <!-- 箭头 -->
+  <line x1="450" y1="559" x2="450" y2="585" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ===== Step 5: 分块 ===== -->
+  <rect x="150" y="590" width="600" height="150" rx="12" fill="#059669" filter="url(#s)"/>
+  <circle cx="195" cy="620" r="16" fill="rgba(255,255,255,0.25)"/>
+  <text x="195" y="625" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">5</text>
+  <text x="460" y="620" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">智能分块 (优先级匹配)</text>
+
+  <!-- 5种策略 -->
+  <rect x="180" y="642" width="104" height="30" rx="6" fill="rgba(255,255,255,0.3)"/>
+  <text x="232" y="662" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">P1 表格原子</text>
+  <rect x="294" y="642" width="104" height="30" rx="6" fill="rgba(255,255,255,0.25)"/>
+  <text x="346" y="662" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">P2 幻灯片页</text>
+  <rect x="408" y="642" width="104" height="30" rx="6" fill="rgba(255,255,255,0.2)"/>
+  <text x="460" y="662" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">P3 层级结构</text>
+  <rect x="522" y="642" width="104" height="30" rx="6" fill="rgba(255,255,255,0.15)"/>
+  <text x="574" y="662" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">P4 段落平铺</text>
+  <rect x="636" y="642" width="104" height="30" rx="6" fill="rgba(255,255,255,0.1)"/>
+  <text x="688" y="662" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">P5 语义智能</text>
+
+  <text x="460" y="698" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.7)">边界优先: 章节 > 段落 > 列表 > 句子 | TARGET=1500  OVERLAP=200</text>
+  <text x="460" y="718" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.7)">行级重叠 | 行不截断 | 表头全局保留 | 结构智能分流</text>
+
+  <rect x="710" y="656" width="120" height="30" rx="8" fill="#f59e0b" filter="url(#s)"/>
+  <text x="770" y="676" text-anchor="middle" font-size="9" fill="#fff" font-weight="600">📍 CP: chunked</text>
+
+  <!-- 输出标签 -->
+  <rect x="730" y="700" width="80" height="24" rx="6" fill="#065f46" filter="url(#s)"/>
+  <text x="770" y="716" text-anchor="middle" font-size="9" fill="#fff" font-weight="600">→ Chunk[]</text>
+
+  <!-- 箭头 -->
+  <line x1="450" y1="744" x2="450" y2="770" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ===== Step 6: 元数据增强 ===== -->
+  <rect x="150" y="775" width="600" height="100" rx="12" fill="#f59e0b" filter="url(#s)"/>
+  <circle cx="195" cy="805" r="16" fill="rgba(255,255,255,0.25)"/>
+  <text x="195" y="810" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">6</text>
+  <text x="460" y="805" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">元数据增强 + 质量校验</text>
+
+  <rect x="180" y="825" width="88" height="28" rx="6" fill="rgba(255,255,255,0.25)"/>
+  <text x="224" y="844" text-anchor="middle" font-size="9" fill="#fff">基础标识</text>
+  <rect x="278" y="825" width="88" height="28" rx="6" fill="rgba(255,255,255,0.25)"/>
+  <text x="322" y="844" text-anchor="middle" font-size="9" fill="#fff">层级上下文</text>
+  <rect x="376" y="825" width="88" height="28" rx="6" fill="rgba(255,255,255,0.25)"/>
+  <text x="420" y="844" text-anchor="middle" font-size="9" fill="#fff">内容属性</text>
+  <rect x="474" y="825" width="88" height="28" rx="6" fill="rgba(255,255,255,0.25)"/>
+  <text x="518" y="844" text-anchor="middle" font-size="9" fill="#fff">表格专属</text>
+  <rect x="572" y="825" width="88" height="28" rx="6" fill="rgba(255,255,255,0.25)"/>
+  <text x="616" y="844" text-anchor="middle" font-size="9" fill="#fff">位置信息</text>
+  <rect x="670" y="825" width="70" height="28" rx="6" fill="rgba(255,255,255,0.25)"/>
+  <text x="705" y="844" text-anchor="middle" font-size="9" fill="#fff">质量校验</text>
+
+  <rect x="710" y="793" width="120" height="30" rx="8" fill="#b45309" filter="url(#s)"/>
+  <text x="770" y="813" text-anchor="middle" font-size="9" fill="#fff" font-weight="600">📍 CP: enhanced</text>
+
+  <!-- 最终输出 -->
+  <line x1="450" y1="879" x2="450" y2="910" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="300" y="915" width="300" height="50" rx="25" fill="#1e293b" filter="url(#s)"/>
+  <text x="450" y="945" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">✅ 标准化 Chunk 输出</text>
+
+  <!-- 断点续传说明 -->
+  <rect x="150" y="980" width="600" height="50" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="450" y="1002" text-anchor="middle" font-size="10" fill="#92400e" font-weight="600">💡 CheckpointManager: 任一步骤中断后可从此 Checkpoint 恢复，无需从头重试</text>
+  <text x="450" y="1020" text-anchor="middle" font-size="9" fill="#92400e">type_detected → parser_selected → parsed → semantic_typed → chunked → enhanced</text>
+</svg>

@@ -1,0 +1,68 @@
+{
+  "author" : "LiteKnow官方",
+  "category" : "system",
+  "configSchema" : [ {
+    "description" : "企业微信机器人 Webhook 地址，用于发送消息通知",
+    "key" : "webhook_url",
+    "label" : "企微机器人 Webhook URL",
+    "required" : false,
+    "type" : "string"
+  }, {
+    "description" : "例如 smtp.exmail.qq.com",
+    "key" : "smtp_host",
+    "label" : "SMTP 服务器",
+    "required" : false,
+    "type" : "string"
+  }, {
+    "default_value" : "465",
+    "description" : "SSL 端口 465，TLS 端口 587",
+    "key" : "smtp_port",
+    "label" : "SMTP 端口",
+    "required" : false,
+    "type" : "string"
+  }, {
+    "description" : "发件邮箱地址",
+    "key" : "smtp_username",
+    "label" : "SMTP 用户名",
+    "required" : false,
+    "type" : "string"
+  }, {
+    "description" : "邮箱登录密码或授权码",
+    "key" : "smtp_password",
+    "label" : "SMTP 密码",
+    "required" : false,
+    "type" : "password"
+  }, {
+    "description" : "发件人邮箱地址，默认与 SMTP 用户名相同",
+    "key" : "smtp_from",
+    "label" : "发件人地址",
+    "required" : false,
+    "type" : "string"
+  } ],
+  "description" : "发送消息通知（邮件/企微机器人），支持自定义消息内容",
+  "icon" : "\uD83D\uDD14",
+  "name" : "消息通知插件",
+  "pluginId" : "notification",
+  "tags" : [ "通知", "邮件", "企微" ],
+  "toolDefinitions" : [ {
+    "description" : "发送消息通知（邮件/企微机器人）",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "channel" : {
+          "description" : "通知渠道：email / wework_robot",
+          "type" : "string"
+        },
+        "payload" : {
+          "description" : "通知内容，根据渠道不同格式不同",
+          "type" : "object"
+        }
+      },
+      "required" : [ "channel", "payload" ],
+      "type" : "object"
+    },
+    "name" : "send_notification"
+  } ],
+  "version" : "1.0.0"
+}

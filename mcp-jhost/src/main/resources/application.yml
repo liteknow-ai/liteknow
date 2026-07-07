@@ -1,0 +1,26 @@
+server:
+  port: 8089
+
+spring:
+  ai:
+    mcp:
+      server:
+        enabled: false
+        name: liteknow-mcp-jhost
+        version: 0.1.0
+
+# 插件存储目录（JAR 文件存放路径）
+plugin:
+  store-dir: plugins
+  market-dir: plugins/market
+
+# 后端服务地址（bootstrap 通过此地址查询插件信息和下载 JAR）
+backend:
+  base-url: http://localhost:8080
+
+# MCP 内部通信令牌（与 api application.yml ailite.mcp.internal-token 一致）
+ailite:
+  mcp:
+    internal-token: ${MCP_INTERNAL_TOKEN:a1b2c3d4-e5f6-7890-abcd-ef1234567890}
+  ai-service:
+    url: http://localhost:8000

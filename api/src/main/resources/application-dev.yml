@@ -1,0 +1,49 @@
+# ============================================================
+# 开发环境配置（spring.profiles.active=dev 时激活）
+# ============================================================
+
+spring:
+  # ----- 数据源 -----
+  datasource:
+    driver-class-name: org.sqlite.JDBC               # SQLite 驱动
+    url: jdbc:sqlite:${DB_PATH:./data/ailite.db}     # 数据库路径（默认项目根 data/ 目录）
+    hikari:
+      initialization-fail-timeout: -1   # 启动时不校验连接可用性（data/ 目录由 SqliteDataDirInitializer 创建）
+
+  # ----- Flyway（管理数据库版本迁移）-----
+  flyway:
+    enabled: true
+    locations: classpath:db/install/0.1.0/sqlite # 初装脚本目录
+    baseline-on-migrate: true
+
+  sql:
+    init:
+      mode: never
+
+ailite:
+  upload:
+    path: ./uploads  # 上传文件存储路径
+  ai-service:
+    url: http://localhost:8000       # Python AI 服务地址
+  s3:
+    endpoint: http://localhost:9000  # MinIO 地址
+    access-key: ${AILITE_S3_ACCESS_KEY:minioadmin}  # MinIO 访问密钥（生产请修改）
+    secret-key: ${AILITE_S3_SECRET_KEY:minioadmin}  # MinIO 密钥（生产请修改）
+    bucket: liteknow-documents       # MinIO 存储桶
+
+liteknow:
+  skill:
+    hub:
+      allowed-prefixes:
+        - https://raw.githubusercontent.com/
+        - https://github.com/
+        - https://skills.sh/
+    git-repository:
+      urls:                          # Git 技能仓库地址列表（企业级技能市场）
+        - http://gitlab.gdu-tech.com/backend/gdu-skills.git
+      local-path: ./workspace/git-skills  # 本地克隆目录
+      sync-interval-sec: 3600        # 同步间隔（秒），默认 1 小时
+      conflict-strategy: skip        # 同名冲突策略: skip/override/rename
+      branch: main                   # Git 仓库分支
+      auto-sync-enabled: true        # 是否开启自动同步
+      timeout-sec: 120               # 同步超时（秒）

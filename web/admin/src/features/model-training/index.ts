@@ -1,0 +1,10 @@
+export { default as ModelTrainingPage } from '@/pages/ModelTrainingPage/ModelTrainingPage';
+export { default as DatasetManageSection } from '@/pages/ModelTrainingPage/DatasetManageSection';
+export { default as FineTuneTestSection } from '@/pages/ModelTrainingPage/FineTuneTestSection';
+export { default as LoraTrainingSection } from '@/pages/ModelTrainingPage/LoraTrainingSection';
+export { default as ModelEvaluationSection } from '@/pages/ModelTrainingPage/ModelEvaluationSection';
+export { default as ModelManageSection } from '@/pages/ModelTrainingPage/ModelManageSection';
+export { default as ModelVersionSection } from '@/pages/ModelTrainingPage/ModelVersionSection';
+export { default as TrainingAuditSection } from '@/pages/ModelTrainingPage/TrainingAuditSection';
+export { default as TrainingCreateSection } from '@/pages/ModelTrainingPage/TrainingCreateSection';
+export { default as TrainingTaskListSection } from '@/pages/ModelTrainingPage/TrainingTaskListSection';

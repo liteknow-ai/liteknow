@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Left ear -->
+  <path d="M12 20 L6 8 L22 18 Z" fill="#D4A574" stroke="#8B6914" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Right ear -->
+  <path d="M52 20 L58 8 L42 18 Z" fill="#D4A574" stroke="#8B6914" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Head -->
+  <circle cx="32" cy="34" r="22" fill="#E8C4A0" stroke="#8B6914" stroke-width="1.5"/>
+  <!-- Face white area -->
+  <path d="M16 38 Q32 52 48 38 Q45 48 32 52 Q19 48 16 38" fill="#FFF5E6"/>
+  <!-- Left eye - wink -->
+  <path d="M22 32 Q25 35 28 32" stroke="#3D2817" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- Right eye - open -->
+  <circle cx="42" cy="32" r="3" fill="#3D2817"/>
+  <circle cx="43" cy="31" r="1" fill="#ffffff"/>
+  <!-- Nose -->
+  <ellipse cx="32" cy="40" rx="3" ry="2" fill="#3D2817"/>
+  <!-- Mouth smile -->
+  <path d="M28 45 Q32 48 36 45" stroke="#3D2817" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- Cheek blush -->
+  <circle cx="18" cy="42" r="3" fill="#FFB3B3" opacity="0.5"/>
+  <circle cx="46" cy="42" r="3" fill="#FFB3B3" opacity="0.5"/>
+</svg>

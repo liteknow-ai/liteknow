@@ -1,0 +1,11 @@
+export { default as KnowledgeBasePage } from '@/pages/KnowledgeBasePage/KnowledgeBasePage';
+export { default as KnowledgeBaseDetailPage } from '@/pages/KnowledgeBaseDetailPage/KnowledgeBaseDetailPage';
+export { default as KnowledgeBaseListSection } from '@/pages/KnowledgeBasePage/KnowledgeBaseListSection';
+export { default as DocumentListSection } from '@/pages/KnowledgeBasePage/DocumentListSection';
+export { default as DocumentImportDialog } from '@/pages/KnowledgeBasePage/DocumentImportDialog';
+export { default as ConfluenceSection } from '@/pages/KnowledgeBasePage/ConfluenceSection';
+export { default as WebCrawlSection } from '@/pages/KnowledgeBasePage/WebCrawlSection';
+export { default as KnowledgeBasePermissionSection } from '@/pages/KnowledgeBasePage/KnowledgeBasePermissionSection';
+export { default as ChunkManageSection } from '@/pages/KnowledgeBaseDetailPage/ChunkManageSection';
+export { default as DocumentUploadSection } from '@/pages/KnowledgeBaseDetailPage/DocumentUploadSection';
+export { default as KbSettingsSection } from '@/pages/KnowledgeBaseDetailPage/KbSettingsSection';

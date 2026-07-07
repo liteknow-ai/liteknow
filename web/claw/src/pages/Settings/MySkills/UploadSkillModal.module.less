@@ -1,0 +1,249 @@
+.uploadModal {
+  :global {
+    .ant-modal-content {
+      background: #fff;
+      border-radius: 12px;
+    }
+
+    .ant-modal-header {
+      background: transparent;
+      padding: 16px 24px 12px;
+      margin-bottom: 0;
+    }
+
+    .ant-modal-title {
+      color: rgba(20, 20, 19, 0.88);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .ant-modal-close {
+      color: rgba(20, 20, 19, 0.45);
+
+      &:hover {
+        color: rgba(20, 20, 19, 0.88);
+      }
+    }
+
+    .ant-modal-body {
+      padding: 0 24px 16px;
+    }
+
+    .ant-modal-footer {
+      padding: 12px 24px 20px;
+      border-top: none;
+    }
+  }
+}
+
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.cancelBtn {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  color: rgba(20, 20, 19, 0.65);
+
+  &:hover {
+    border-color: rgba(0, 0, 0, 0.3);
+    color: rgba(20, 20, 19, 0.88);
+  }
+}
+
+.confirmBtn {
+  background: #ff7f16;
+  border-color: #ff7f16;
+  color: #fff;
+  font-weight: 500;
+
+  &:hover:not(:disabled) {
+    background: #ff9236;
+    border-color: #ff9236;
+  }
+
+  &:disabled {
+    background: rgba(255, 127, 22, 0.15);
+    border-color: transparent;
+    color: rgba(20, 20, 19, 0.25);
+  }
+}
+
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 24px;
+  border: 2px dashed rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    border-color: rgba(255, 127, 22, 0.35);
+    background: rgba(255, 127, 22, 0.02);
+  }
+
+  &.dragOver {
+    border-color: #ff7f16;
+    background: rgba(255, 127, 22, 0.04);
+  }
+
+  &.hasFile {
+    border-color: rgba(255, 127, 22, 0.25);
+    background: rgba(255, 127, 22, 0.03);
+    padding: 28px 24px;
+  }
+}
+
+.dropZoneIcon {
+  font-size: 32px;
+  color: rgba(20, 20, 19, 0.25);
+  line-height: 1;
+
+  .dragOver &,
+  .hasFile & {
+    color: #ff7f16;
+  }
+}
+
+.dropZoneText {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dropHint {
+  font-size: 14px;
+  color: rgba(20, 20, 19, 0.35);
+}
+
+.fileName {
+  font-size: 14px;
+  color: rgba(20, 20, 19, 0.88);
+  font-weight: 500;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clearBtn {
+  background: none;
+  border: none;
+  color: rgba(20, 20, 19, 0.45);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+
+  &:hover {
+    color: rgba(20, 20, 19, 0.88);
+    background: rgba(0, 0, 0, 0.04);
+  }
+}
+
+.hints {
+  margin-top: 16px;
+}
+
+.hintLine {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: rgba(20, 20, 19, 0.55);
+  line-height: 1.6;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* Dark mode */
+:global(.dark-mode) {
+  .uploadModal {
+    :global {
+      .ant-modal-content {
+        background: #1f1f1f;
+      }
+
+      .ant-modal-title {
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      .ant-modal-close {
+        color: rgba(255, 255, 255, 0.45);
+
+        &:hover {
+          color: rgba(255, 255, 255, 0.85);
+        }
+      }
+    }
+  }
+
+  .cancelBtn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.65);
+
+    &:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      color: rgba(255, 255, 255, 0.85);
+    }
+  }
+
+  .confirmBtn {
+    &:disabled {
+      background: rgba(255, 127, 22, 0.3);
+      color: rgba(255, 255, 255, 0.3);
+    }
+  }
+
+  .dropZone {
+    border-color: rgba(255, 255, 255, 0.1);
+
+    &:hover {
+      border-color: rgba(255, 127, 22, 0.4);
+      background: rgba(255, 127, 22, 0.04);
+    }
+
+    &.dragOver {
+      border-color: #ff7f16;
+      background: rgba(255, 127, 22, 0.08);
+    }
+
+    &.hasFile {
+      border-color: rgba(255, 127, 22, 0.3);
+      background: rgba(255, 127, 22, 0.06);
+    }
+  }
+
+  .dropZoneIcon {
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  .dropHint {
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .fileName {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .clearBtn {
+    color: rgba(255, 255, 255, 0.45);
+
+    &:hover {
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  .hintLine {
+    color: rgba(255, 255, 255, 0.55);
+  }
+}

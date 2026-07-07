@@ -1,0 +1,9 @@
+export { default as SettingsLayout } from '@/pages/Settings/SettingsLayout';
+export { default as EnterpriseSettingsPage } from '@/pages/Settings/EnterpriseSettingsPage';
+export { default as UsersSettingsPage } from '@/pages/Settings/UsersSettingsPage';
+export { default as SecuritySettingsPage } from '@/pages/Settings/SecuritySettingsPage';
+export { default as NotificationSettingsPage } from '@/pages/Settings/NotificationSettingsPage';
+export { default as StorageSettingsPage } from '@/pages/Settings/StorageSettingsPage';
+export { default as IntegrationSettingsPage } from '@/pages/Settings/IntegrationSettingsPage';
+export { default as AuditLogSettingsPage } from '@/pages/Settings/AuditLogSettingsPage';
+export { default as SystemInfoPage } from '@/pages/Settings/SystemInfoPage';

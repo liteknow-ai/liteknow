@@ -1,0 +1,157 @@
+version: '3.8'
+
+services:
+  # ============================================================
+  # MySQL 数据库
+  # ============================================================
+  mysql:
+    image: mysql:8.0
+    container_name: ailite-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ailite123456}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-ailite}
+      TZ: Asia/Shanghai
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_general_ci
+      --default-authentication-plugin=mysql_native_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../api/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - ailite-middleware
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-ailite123456}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ============================================================
+  # MinIO 对象存储 (S3 兼容)
+  # ============================================================
+  minio:
+    image: minio/minio:latest
+    container_name: ailite-minio
+    restart: always
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      TZ: Asia/Shanghai
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - ailite-middleware
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ============================================================
+  # MinIO 初始化 (创建 bucket)
+  # ============================================================
+  minio-init:
+    image: minio/mc:latest
+    container_name: ailite-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET: ${MINIO_BUCKET:-liteknow-documents}
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set myminio http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin} &&
+      mc mb myminio/${MINIO_BUCKET:-liteknow-documents} --ignore-existing &&
+      mc mb myminio/milvus-bucket --ignore-existing &&
+      echo 'Buckets created / already exist' &&
+      exit 0
+      "
+    networks:
+      - ailite-middleware
+
+  # ============================================================
+  # Milvus 向量数据库 (单机模式)
+  # ============================================================
+  etcd:
+    image: bitnami/etcd:3.5
+    container_name: ailite-etcd
+    restart: always
+    environment:
+      ALLOW_NONE_AUTHENTICATION: "yes"
+      ETCD_ADVERTISE_CLIENT_URLS: http://etcd:2379
+      ETCD_LISTEN_CLIENT_URLS: http://0.0.0.0:2379
+      ETCD_DATA_DIR: /var/lib/etcd
+    volumes:
+      - etcd_data:/var/lib/etcd
+    networks:
+      - ailite-middleware
+    healthcheck:
+      test: ["CMD", "etcdctl", "endpoint", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  milvus:
+    image: milvusdb/milvus:v2.6.9
+    container_name: ailite-milvus
+    restart: always
+    command: ["milvus", "run", "standalone"]
+    depends_on:
+      etcd:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      ETCD_USE_EMBED: "false"
+      ETCD_ENDPOINTS: etcd:2379
+      MINIO_ADDRESS: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET_NAME: milvus-bucket
+      COMMON_STORAGETYPE: remote
+    ports:
+      - "19530:19530"
+      - "9091:9091"
+    volumes:
+      - milvus_data:/var/lib/milvus
+    networks:
+      - ailite-middleware
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+# ============================================================
+# 数据卷
+# ============================================================
+volumes:
+  mysql_data:
+    driver: local
+  minio_data:
+    driver: local
+  milvus_data:
+    driver: local
+  etcd_data:
+    driver: local
+
+# ============================================================
+# 网络
+# ============================================================
+networks:
+  ailite-middleware:
+    driver: bridge

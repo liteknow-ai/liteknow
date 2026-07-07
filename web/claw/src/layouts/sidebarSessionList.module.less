@@ -1,0 +1,188 @@
+.sessionList {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.searchContainer {
+  flex-shrink: 0;
+  padding: 0 8px 8px;
+}
+
+.searchInput {
+  border-radius: 6px;
+  font-size: 12px;
+  height: 28px;
+}
+
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 0 4px 8px;
+
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.12) transparent;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: 2px;
+  }
+}
+
+.group {
+  margin-bottom: 2px;
+}
+
+.groupLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.4);
+  user-select: none;
+}
+
+.loadingState,
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  gap: 6px;
+}
+
+.emptyIcon {
+  display: inline-flex;
+  align-items: center;
+  color: rgba(0, 0, 0, 0.15);
+}
+
+.emptyText {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.35);
+  font-weight: 400;
+}
+
+.emptyHint {
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.25);
+}
+
+.sessionCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  background: rgba(0, 0, 0, 0.06);
+  color: rgba(0, 0, 0, 0.4);
+  line-height: 16px;
+}
+
+.historyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 4px 8px 4px 8px;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: rgba(0, 0, 0, 0.5);
+  transition: color 0.15s;
+
+  &:hover {
+    color: rgba(0, 0, 0, 0.75);
+  }
+}
+
+.historyLabel {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  user-select: none;
+}
+
+.historyChevron {
+  display: inline-flex;
+  align-items: center;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+:global(.dark-mode) {
+  .searchInput {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.1);
+
+    :global {
+      .ant-input {
+        background: transparent;
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .ant-input::placeholder {
+        color: rgba(255, 255, 255, 0.35);
+      }
+    }
+  }
+
+  .scroll {
+    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+    }
+  }
+
+  .groupLabel {
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .loadingState,
+  .emptyState {
+    .emptyIcon {
+      color: rgba(255, 255, 255, 0.15);
+    }
+
+    .emptyText {
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .emptyHint {
+      color: rgba(255, 255, 255, 0.25);
+    }
+  }
+
+  .sessionCount {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .historyHeader {
+    color: rgba(255, 255, 255, 0.5);
+
+    &:hover {
+      color: rgba(255, 255, 255, 0.75);
+    }
+  }
+}

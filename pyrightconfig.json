@@ -1,0 +1,13 @@
+{
+    "include": ["ai/app"],
+    "exclude": [
+        "**/node_modules",
+        "**/__pycache__",
+        ".git",
+        "venv",
+        ".venv"
+    ],
+    "typeCheckingMode": "basic",
+    "extraPaths": ["ai"],
+    "pythonVersion": "3.14"
+}

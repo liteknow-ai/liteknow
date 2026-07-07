@@ -1,0 +1,291 @@
+# ============================================================
+# LiteKnow AI Service 主配置文件
+# ============================================================
+#
+# 通过修改此文件调整 RAG 服务核心配置
+# 配置项说明：
+# - rag_mode: RAG运行模式（lightweight/enterprise）
+# - vector_store: 向量数据库类型
+# - embedding: Embedding模型配置
+# - llm: LLM模型配置
+# - retrieval: 检索配置
+# - storage: 存储路径配置
+# ============================================================
+
+# RAG 运行模式
+# lightweight: 轻量化模式（Chroma + Ollama + 7B），适合开发/测试/低配服务器
+# enterprise: 企业级模式（Milvus + vLLM + 14B + reranker），适合生产/高并发
+rag_mode: lightweight
+
+# 向量数据库配置
+vector_store:
+  # 向量库类型: chroma / milvus
+  type: chroma
+
+  # Chroma 配置（轻量化模式）
+  chroma:
+    persist_dir: ./data/chroma
+
+  # Milvus 配置（企业级模式）
+  milvus:
+    host: localhost
+    port: 19530
+    collection_prefix: ailite_
+
+# Embedding 模型配置
+embedding:
+  # 模型名称（轻量化: BAAI/bge-large-zh-v1.5, 企业级: BAAI/bge-m3）
+  model: BAAI/bge-large-zh-v1.5
+
+  # 向量维度
+  dimension: 1024
+
+  # 量化方式: int8 / fp16 / none
+  quantization: int8
+
+# LLM 模型配置
+llm:
+  # 推理引擎: ollama / vllm / transformers（仅本地兜底，API 模型从 DB 拉取）
+  inference_engine: ollama
+
+  # 模型名称（Ollama格式: qwen2:7b-instruct-q4_K_M）
+  model: qwen2:7b-instruct-q4_K_M
+
+  # 量化方式: gptq_int4 / awq_int4 / none
+  quantization: gptq_int4
+
+  # Ollama 服务地址
+  ollama_host: http://localhost:11434
+
+  # Ollama 下载镜像地址（留空使用默认源）
+  # 国内用户可配置镜像加速下载，如: https://docker.1ms.run/proxy/ollama
+  # 镜像须实现 Ollama /api/pull 同款 API
+  ollama_mirror: 'https://docker.1ms.run/proxy/ollama'
+
+  # vLLM GPU显存利用率（企业级模式）
+  vllm_gpu_memory_utilization: 0.9
+
+  # API 模型配置（从 Java 后端 ai_model_config 表拉取，无需在此配置）
+  # api_key: ""
+  # api_base: ""
+  # api_model: ""
+
+# 重排模型配置（仅企业级模式启用）
+reranker:
+  enabled: false
+  model: BAAI/bge-reranker-v2-m3
+
+# 检索配置
+retrieval:
+  # 分块大小（token数）
+  chunk_size: 512
+
+  # 分块重叠（token数）
+  chunk_overlap: 64
+
+  # 混合检索权重
+  bm25_weight: 0.4
+  vector_weight: 0.6
+
+  # RRF融合参数
+  rrf_k: 60
+
+  # 检索数量
+  top_k: 10
+
+  # 相似度阈值
+  similarity_threshold: 0.5
+
+  # Query改写阈值
+  rewrite_threshold_count: 3
+  rewrite_threshold_score: 0.4
+  max_rewrite_count: 5
+
+# 硬件约束
+hardware:
+  # GPU显存（GB）
+  gpu_memory: 4.0
+
+  # 最大分块数量
+  max_chunks: 100000
+
+# 服务间认证配置
+auth:
+  ak: liteknow-internal
+  sk: ${AILITE_SK:dev-insecure-sk}
+
+# 存储路径配置
+storage:
+  # 数据目录
+  data_dir: ./data
+
+  # Chroma持久化目录
+  chroma_persist_dir: ./data/chroma
+
+  # 文件上传目录
+  upload_dir: ./uploads
+
+  # 模型基础路径
+  model_base_path: ./models
+
+  # 微调输出目录
+  finetune_output_dir: ./finetune_output
+
+  # 数据集目录
+  dataset_dir: ./datasets
+
+  # 训练日志目录
+  train_log_dir: ./train_logs
+
+  # Java存储服务地址（用于图片上传）
+  storage_service_url: http://localhost:8080
+
+# 分块策略配置
+chunker:
+  # 默认策略: smart / semantic / fixed
+  default_strategy: smart
+
+  # 表格行重叠数
+  table_row_overlap: 2
+
+  # 大文档处理配置（新增）
+  large_document:
+    enabled: true
+    page_threshold_small: 50      # 小文档阈值（页）
+    page_threshold_medium: 200    # 中等文档阈值（页）
+    page_threshold_large: 500     # 大文档阈值（页）
+    batch_size: 50                # 分批处理批次大小
+    parallel_batches: 4           # 并行处理批次数
+    checkpoint_enabled: true      # 启用断点续传
+    checkpoint_dir: ./checkpoints
+    temp_dir: ./temp/chunks
+
+  # 内存控制配置（新增）
+  memory_control:
+    max_memory_mb: 2048           # 最大内存使用MB
+    gc_interval_pages: 100        # 每处理N页触发GC
+    enable_monitoring: true       # 启用内存监控
+
+  # 超时配置（新增）
+  timeout_config:
+    per_page_seconds: 2.0         # 每页处理超时秒数
+    max_total_seconds: 1800       # 最大总超时（30分钟）
+    embedding_batch_timeout: 60   # embedding批次超时
+    vector_insert_timeout: 120    # 向量插入超时
+
+  # 向量插入配置（新增）
+  vector_insert:
+    batch_size: 100               # 向量插入批次大小
+    incremental_enabled: true     # 启用增量插入
+
+  # Token估算配置（新增）
+  token_based:
+    enabled: true                 # 启用Token估算替代字符数
+    max_tokens_per_chunk: 512     # 每块最大Token数
+    chinese_ratio: 1.8            # 中文Token密度系数（1字≈1.8token）
+    english_ratio: 1.0            # 英文Token密度系数（1词≈1token）
+
+  # 语义类型检测配置（新增）
+  semantic_type:
+    enabled: true                 # 启用语义类型检测
+    table_threshold: 0.3          # 表格占比阈值（超过则识别为TABLE类型）
+    book_min_levels: 3            # 层级数阈值（超过则识别为BOOK类型）
+
+# 解析器配置（新增）
+# 支持多解析器插件化：MinerU、Docling、内置解析器
+parser:
+  # 解析器类型: native / mineru / docling / auto
+  # - native: 内置解析器（自研，兜底方案）
+  # - mineru: MinerU高精度解析器（公式/表格/扫描文档）
+  # - docling: Docling企业级解析器（多格式/图表/XBRL）
+  # - auto: 自动选择（根据文档特征智能匹配）
+  type: native  # MinerU/Docling需先下载模型，暂时用native
+
+  # 解析失败自动降级到native
+  enable_fallback: true
+
+  # auto模式自动选择规则
+  auto_select_rules:
+    complex_tables: mineru        # 复杂表格 → MinerU
+    formulas: mineru              # 数学公式 → MinerU
+    scanned: mineru               # 扫描文档 → MinerU
+    multi_column: mineru          # 多栏布局 → MinerU
+    charts: docling               # 图表 → Docling
+    financial: docling            # 财报XBRL → Docling
+    patent: docling               # 专利文档 → Docling
+    default: native               # 默认 → 内置解析器
+
+  # MinerU 配置
+  # ⚠️ 注意: MinerU要求 Python >=3.10,<3.14
+  #    当前Python 3.14不支持SDK模式，需使用服务模式部署
+  mineru:
+    # 解析后端: pipeline / vlm-engine / hybrid-engine
+    backend: pipeline
+
+    # OCR语言: ch / en / ...
+    language: ch
+
+    # 输出格式: markdown / json
+    output_format: markdown
+
+    # MinerU服务地址（服务模式部署）
+    # 本地SDK模式: 留空或null
+    # 服务模式: 填写服务URL，如 http://localhost:8001
+    server_url: null
+
+    # 服务健康检查路径
+    health_path: /health
+
+    # 请求超时（秒）
+    timeout: 600
+
+  # Docling 配置
+  # ⚠️ 注意: Docling要求 Python >=3.10,<3.14
+  #    当前Python 3.14不支持SDK模式，需使用服务模式部署
+  docling:
+    # 解析流水线: standard / vlm
+    pipeline: standard
+
+    # OCR引擎开关（纯文本PDF可关闭，提速50%+）
+    ocr: false
+
+    # 表格结构识别开关（不需要复杂表格可关闭）
+    table_structure: true
+
+    # Docling服务地址（服务模式部署）
+    # 本地SDK模式: 留空或null
+    # 服务模式: 填写服务URL，如 http://localhost:8002
+    server_url: null
+
+    # 服务健康检查路径
+    health_path: /health
+
+    # 请求超时（秒）
+    timeout: 600
+
+# 微调配置
+finetune:
+  # LoRA秩
+  lora_r: 8
+
+  # LoRA alpha
+  lora_alpha: 16
+
+# 服务配置
+service:
+  name: LiteKnow AI Service
+  version: 0.1.0
+  host: 0.0.0.0
+  port: 8000
+
+  # 文件上传大小限制（字节）
+  max_upload_size: 209715200  # 200MB
+
+  # 模型自动加载
+  auto_load_model: false
+  auto_load_adapter_path: ""
+
+# 日志配置
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"

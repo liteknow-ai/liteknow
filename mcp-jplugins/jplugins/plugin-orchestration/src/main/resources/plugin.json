@@ -1,0 +1,80 @@
+{
+  "author" : "LiteKnow官方",
+  "category" : "system",
+  "configSchema" : [ ],
+  "description" : "提供子Agent委派、MCP工具调用、工作流执行等编排功能",
+  "icon" : "⚙️",
+  "name" : "编排插件",
+  "pluginId" : "orchestration",
+  "tags" : [ "编排", "Agent", "工作流" ],
+  "toolDefinitions" : [ {
+    "description" : "调用指定名称的 MCP 工具。当需要调用某个具体工具时使用。",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "arguments" : {
+          "description" : "工具参数",
+          "type" : "object"
+        },
+        "toolName" : {
+          "description" : "要调用的 MCP 工具名称",
+          "type" : "string"
+        }
+      },
+      "required" : [ "toolName", "arguments" ],
+      "type" : "object"
+    },
+    "name" : "call_mcp_tool"
+  }, {
+    "description" : "触发并执行预定义的工作流模板。适合多步骤、多角色协作的复杂任务。",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "input" : {
+          "description" : "任务输入描述",
+          "type" : "string"
+        },
+        "workflowName" : {
+          "description" : "工作流模板名称",
+          "type" : "string"
+        }
+      },
+      "required" : [ "workflowName", "input" ],
+      "type" : "object"
+    },
+    "name" : "run_workflow"
+  }, {
+    "description" : "将子任务委派给专门的子 Agent 处理。适合需要独立上下文的子任务。",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "agentProfile" : {
+          "description" : "子 Agent 角色定义",
+          "type" : "string"
+        },
+        "requiresReview" : {
+          "description" : "子 Agent 结果是否需要主 Agent 审核",
+          "type" : "boolean"
+        },
+        "task" : {
+          "description" : "要委派的具体任务描述",
+          "type" : "string"
+        },
+        "tools" : {
+          "description" : "子 Agent 可用工具白名单",
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        }
+      },
+      "required" : [ "task", "agentProfile", "tools", "requiresReview" ],
+      "type" : "object"
+    },
+    "name" : "sub_agent"
+  } ],
+  "version" : "1.0.0"
+}

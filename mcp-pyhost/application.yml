@@ -1,0 +1,10 @@
+server:
+  port: 8002
+
+spring:
+  application:
+    name: liteknow-mcp-pyhost
+
+# Python 插件宿主配置
+plugin:
+  python-host-url: http://localhost:8002

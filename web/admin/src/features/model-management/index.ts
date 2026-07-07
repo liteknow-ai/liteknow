@@ -1,0 +1,1 @@
+export { default as ModelManagementPage } from '@/pages/ModelManagementPage/ModelManagementPage';

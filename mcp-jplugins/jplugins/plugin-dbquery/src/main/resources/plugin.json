@@ -1,0 +1,67 @@
+{
+  "author" : "LiteKnow官方",
+  "category" : "data",
+  "configSchema" : [ {
+    "description" : "例如 jdbc:mysql://host:3306/db 或 jdbc:postgresql://host:5432/db",
+    "key" : "jdbc_url",
+    "label" : "JDBC 连接 URL",
+    "required" : true,
+    "type" : "string"
+  }, {
+    "description" : "数据库用户名",
+    "key" : "username",
+    "label" : "数据库用户名",
+    "required" : true,
+    "type" : "string"
+  }, {
+    "description" : "数据库密码",
+    "key" : "password",
+    "label" : "数据库密码",
+    "required" : true,
+    "type" : "password"
+  }, {
+    "default_value" : "com.mysql.cj.jdbc.Driver",
+    "description" : "JDBC 驱动类",
+    "key" : "driver_class",
+    "label" : "JDBC 驱动类",
+    "options" : [ {
+      "label" : "MySQL",
+      "value" : "com.mysql.cj.jdbc.Driver"
+    }, {
+      "label" : "PostgreSQL",
+      "value" : "org.postgresql.Driver"
+    } ],
+    "required" : false,
+    "type" : "select"
+  } ],
+  "description" : "执行数据库查询（仅支持 SELECT 语句），支持最大行数和超时控制",
+  "icon" : "\uD83D\uDDC4️",
+  "name" : "数据库查询插件",
+  "pluginId" : "dbquery",
+  "tags" : [ "数据库", "查询", "SQL" ],
+  "toolDefinitions" : [ {
+    "description" : "执行数据库查询（仅支持 SELECT 语句）",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "maxRows" : {
+          "description" : "最大返回行数",
+          "type" : "integer"
+        },
+        "sql" : {
+          "description" : "SQL 查询语句",
+          "type" : "string"
+        },
+        "timeout" : {
+          "description" : "查询超时秒数",
+          "type" : "integer"
+        }
+      },
+      "required" : [ "sql", "maxRows", "timeout" ],
+      "type" : "object"
+    },
+    "name" : "db_query"
+  } ],
+  "version" : "1.0.0"
+}

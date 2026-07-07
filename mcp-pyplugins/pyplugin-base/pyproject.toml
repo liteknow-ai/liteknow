@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-pyplugin-base"
+version = "1.0.0"
+description = "LiteKnow MCP Python plugin base - BasePlugin abstract class, symmetrical to jplugin-common on the Java side"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.100.0",
+]

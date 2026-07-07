@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 820" font-family="'Segoe UI','Microsoft YaHei',system-ui,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#faf5ff"/><stop offset="100%" stop-color="#f3e8ff"/>
+    </linearGradient>
+    <filter id="s"><feDropShadow dx="0" dy="1.5" stdDeviation="3" flood-opacity="0.12"/></filter>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0,0 8,3 0,6" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrP" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+    </marker>
+    <marker id="arrG" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0,0 8,3 0,6" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect width="960" height="820" fill="url(#bg)" rx="12"/>
+  <text x="480" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="#1e293b">LiteKnow RAG 双模式智能体检索流程</text>
+  <text x="480" y="56" text-anchor="middle" font-size="12" fill="#64748b">非思考模式（快速路径）vs 思考模式（深度路径）</text>
+
+  <!-- ===== 顶部：用户查询入口 ===== -->
+  <rect x="370" y="70" width="220" height="44" rx="22" fill="#1e293b" filter="url(#s)"/>
+  <text x="480" y="97" text-anchor="middle" font-size="14" fill="#fff" font-weight="600">🤖 智能体 Query</text>
+
+  <!-- 分流菱形 -->
+  <polygon points="480,130 540,160 480,190 420,160" fill="#6366f1" filter="url(#s)"/>
+  <text x="480" y="165" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">模式判定</text>
+
+  <!-- 左分支线：非思考模式 -->
+  <line x1="420" y1="160" x2="240" y2="160" stroke="#8b5cf6" stroke-width="2"/>
+  <line x1="240" y1="160" x2="240" y2="215" stroke="#8b5cf6" stroke-width="2" marker-end="url(#arrP)"/>
+  <text x="320" y="152" text-anchor="middle" font-size="10" fill="#8b5cf6" font-weight="600">非思考模式</text>
+
+  <!-- 右分支线：思考模式 -->
+  <line x1="540" y1="160" x2="720" y2="160" stroke="#059669" stroke-width="2"/>
+  <line x1="720" y1="160" x2="720" y2="215" stroke="#059669" stroke-width="2" marker-end="url(#arrG)"/>
+  <text x="640" y="152" text-anchor="middle" font-size="10" fill="#059669" font-weight="600">思考模式</text>
+
+  <!-- ===== 左分支：非思考模式 ===== -->
+  <rect x="40" y="220" width="400" height="570" rx="12" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="240" y="248" text-anchor="middle" font-size="15" fill="#6d28d9" font-weight="700">⚡ 非思考模式 · 快速路径</text>
+
+  <!-- Step 1: 单Query -->
+  <rect x="80" y="268" width="320" height="50" rx="10" fill="#8b5cf6" filter="url(#s)"/>
+  <text x="240" y="290" text-anchor="middle" font-size="12" fill="#fff" font-weight="600">① 原始 Query 向量化</text>
+  <text x="240" y="308" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.8)">Embedding: BGE-Large-ZH / BGE-M3</text>
+
+  <!-- 箭头 -->
+  <line x1="240" y1="322" x2="240" y2="348" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#arrP)"/>
+
+  <!-- Step 2: 双路检索 -->
+  <rect x="80" y="352" width="148" height="50" rx="10" fill="#7c3aed" filter="url(#s)"/>
+  <text x="154" y="375" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">② 向量检索</text>
+  <text x="154" y="392" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.8)">Chroma / Milvus</text>
+  <rect x="252" y="352" width="148" height="50" rx="10" fill="#64748b" filter="url(#s)"/>
+  <text x="326" y="375" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">② BM25 检索</text>
+  <text x="326" y="392" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.8)">关键词稀疏召回</text>
+
+  <!-- 箭头汇聚 -->
+  <line x1="154" y1="406" x2="200" y2="435" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arrP)"/>
+  <line x1="326" y1="406" x2="280" y2="435" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Step 3: RRF融合 -->
+  <rect x="100" y="438" width="280" height="55" rx="10" fill="#2563eb" filter="url(#s)"/>
+  <text x="240" y="462" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">③ RRF 倒数排名融合</text>
+  <text x="240" y="482" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.8)">score = Σ 1/(rank + k)  ·  k=60</text>
+
+  <!-- 箭头 -->
+  <line x1="240" y1="497" x2="240" y2="530" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#arrP)"/>
+
+  <!-- Step 4: Top-K 结果 -->
+  <rect x="100" y="534" width="280" height="42" rx="10" fill="#4f46e5" filter="url(#s)"/>
+  <text x="240" y="560" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">④ Top-K 检索结果 (直接输出)</text>
+
+  <!-- 箭头 -->
+  <line x1="240" y1="580" x2="240" y2="612" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#arrP)"/>
+
+  <!-- Step 5: LLM生成 -->
+  <rect x="80" y="616" width="320" height="55" rx="10" fill="#1e293b" filter="url(#s)"/>
+  <text x="240" y="640" text-anchor="middle" font-size="12" fill="#fff" font-weight="600">⑤ LLM 生成回答</text>
+  <text x="240" y="660" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.7)">Qwen2-7B (Ollama) / Qwen2-14B (vLLM)</text>
+
+  <!-- 延迟标签 -->
+  <rect x="130" y="690" width="220" height="28" rx="14" fill="#8b5cf6" opacity="0.2"/>
+  <text x="240" y="709" text-anchor="middle" font-size="10" fill="#6d28d9" font-weight="600">🚀 延迟优先 · 单次融合</text>
+
+  <!-- ===== 右分支：思考模式 ===== -->
+  <rect x="520" y="220" width="400" height="570" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="720" y="248" text-anchor="middle" font-size="15" fill="#047857" font-weight="700">🧠 思考模式 · 深度路径</text>
+
+  <!-- Step 1: 多Query扩展 -->
+  <rect x="560" y="268" width="320" height="50" rx="10" fill="#059669" filter="url(#s)"/>
+  <text x="720" y="290" text-anchor="middle" font-size="12" fill="#fff" font-weight="600">① 多 Query 扩展 + 向量化</text>
+  <text x="720" y="308" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.8)">LLM 生成 2-3 个子查询 + 原始 Query</text>
+
+  <!-- 箭头 -->
+  <line x1="720" y1="322" x2="720" y2="348" stroke="#059669" stroke-width="1.5" marker-end="url(#arrG)"/>
+
+  <!-- Step 2: 多路并行检索 -->
+  <rect x="560" y="352" width="148" height="50" rx="10" fill="#047857" filter="url(#s)"/>
+  <text x="634" y="375" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">② 向量检索</text>
+  <text x="634" y="392" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.8)">多 Query 并行</text>
+  <rect x="732" y="352" width="148" height="50" rx="10" fill="#64748b" filter="url(#s)"/>
+  <text x="806" y="375" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">② BM25 检索</text>
+  <text x="806" y="392" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.8)">多 Query 并行</text>
+
+  <!-- 箭头汇聚 -->
+  <line x1="634" y1="406" x2="680" y2="435" stroke="#047857" stroke-width="1.5" marker-end="url(#arrG)"/>
+  <line x1="806" y1="406" x2="760" y2="435" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Step 3: RRF粗排 -->
+  <rect x="580" y="438" width="280" height="55" rx="10" fill="#0d9488" filter="url(#s)"/>
+  <text x="720" y="462" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">③ RRF 粗排融合</text>
+  <text x="720" y="482" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.8)">多 Query 结果合并 · 取 Top-N 进入精排</text>
+
+  <!-- 箭头 -->
+  <line x1="720" y1="497" x2="720" y2="530" stroke="#059669" stroke-width="1.5" marker-end="url(#arrG)"/>
+
+  <!-- Step 4: Rerank精排 -->
+  <rect x="580" y="534" width="280" height="50" rx="10" fill="#dc2626" filter="url(#s)"/>
+  <text x="720" y="556" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">④ Rerank 精排</text>
+  <text x="720" y="574" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.8)">bge-reranker-v2 · 语义相关性重排</text>
+
+  <!-- 箭头 -->
+  <line x1="720" y1="588" x2="720" y2="618" stroke="#059669" stroke-width="1.5" marker-end="url(#arrG)"/>
+
+  <!-- Step 5: Top-K精排结果 -->
+  <rect x="600" y="622" width="240" height="42" rx="10" fill="#047857" filter="url(#s)"/>
+  <text x="720" y="648" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">⑤ Top-K 精排结果</text>
+
+  <!-- 箭头 -->
+  <line x1="720" y1="668" x2="720" y2="698" stroke="#059669" stroke-width="1.5" marker-end="url(#arrG)"/>
+
+  <!-- Step 6: LLM生成 -->
+  <rect x="560" y="702" width="320" height="55" rx="10" fill="#1e293b" filter="url(#s)"/>
+  <text x="720" y="726" text-anchor="middle" font-size="12" fill="#fff" font-weight="600">⑥ LLM 生成回答</text>
+  <text x="720" y="746" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.7)">Qwen2-14B (vLLM 加速)</text>
+
+  <!-- 质量标签 -->
+  <rect x="610" y="770" width="220" height="28" rx="14" fill="#059669" opacity="0.2"/>
+  <text x="720" y="789" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">🎯 质量优先 · 粗排+精排</text>
+</svg>

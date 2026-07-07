@@ -1,0 +1,143 @@
+version: '3.8'
+
+services:
+  # ============================================================
+  # Spring Boot 后端服务
+  # ============================================================
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    container_name: ailite-backend
+    restart: always
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ailite?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ailite123456}
+      AILITE_JWT_SECRET: ${JWT_SECRET:-ailite-jwt-secret-key-2026-must-be-at-least-256-bits-long-for-hs256}
+      AILITE_JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      AILITE_AI_SERVICE_URL: ${AI_SERVICE_URL:-http://ai-service:8000}
+      # S3 对象存储配置 (MinIO / 其他 S3 兼容存储)
+      AILITE_S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
+      AILITE_S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      AILITE_S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+      AILITE_S3_BUCKET: ${S3_BUCKET:-liteknow-documents}
+      # 文档上传路径（本地备用）
+      AILITE_UPLOAD_PATH: ${UPLOAD_PATH:-/app/uploads}
+    ports:
+      - "8080:8080"
+    volumes:
+      - upload_data:/app/uploads
+    networks:
+      - ailite-middleware
+    depends_on:
+      mysql:
+        condition: service_healthy
+      milvus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/system/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  # ============================================================
+  # AI 服务 (Python FastAPI) - RAG + 模型微调
+  # ============================================================
+  ai-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.ai-service
+    container_name: ailite-ai-service
+    restart: always
+    environment:
+      # 模型配置
+      MODEL_BASE_PATH: ${MODEL_BASE_PATH:-/app/models}
+      LLM_MODEL_PATH: ${MODEL_BASE_PATH:-/app/models}/qwen2.5-7b
+      UPLOAD_DIR: /app/uploads
+      DATA_DIR: /app/data
+      # Milvus 向量数据库
+      MILVUS_HOST: ${MILVUS_HOST:-milvus}
+      MILVUS_PORT: ${MILVUS_PORT:-19530}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-shibing624/text2vec-base-chinese}
+      AUTO_LOAD_MODEL: ${AUTO_LOAD_MODEL:-false}
+      # 模型微调配置
+      DATASET_DIR: ${DATASET_DIR:-/app/datasets}
+      FINETUNE_OUTPUT_DIR: ${FINETUNE_OUTPUT_DIR:-/app/finetune-output}
+      TRAIN_LOG_DIR: ${TRAIN_LOG_DIR:-/app/train-logs}
+      EVALUATION_DIR: ${EVALUATION_DIR:-/app/evaluations}
+      # 离线模式 (已下载模型无需联网)
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-1}
+      TRANSFORMERS_OFFLINE: ${TRANSFORMERS_OFFLINE:-1}
+    ports:
+      - "8000:8000"
+    volumes:
+      # 模型存储 (需提前下载基座模型)
+      - model_data:/app/models
+      # 文档上传目录
+      - upload_data:/app/uploads
+      # 数据目录
+      - data_dir:/app/data
+      # 微调数据集目录
+      - dataset_data:/app/datasets
+      # 微调输出目录 (LoRA adapters)
+      - finetune_output:/app/finetune-output
+      # 训练日志
+      - train_logs:/app/train-logs
+      # 评估结果
+      - evaluation_data:/app/evaluations
+    networks:
+      - ailite-middleware
+    depends_on:
+      milvus:
+        condition: service_healthy
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # ============================================================
+  # 前端服务 (Nginx)
+  # ============================================================
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    container_name: ailite-frontend
+    restart: always
+    ports:
+      - "80:80"
+    networks:
+      - ailite-middleware
+    depends_on:
+      - backend
+
+# ============================================================
+# 数据卷
+# ============================================================
+volumes:
+  upload_data:
+    driver: local
+  model_data:
+    driver: local
+  data_dir:
+    driver: local
+  dataset_data:
+    driver: local
+  finetune_output:
+    driver: local
+  train_logs:
+    driver: local
+  evaluation_data:
+    driver: local
+
+# ============================================================
+# 网络 (对接中间件网络)
+# ============================================================
+networks:
+  ailite-middleware:
+    external: true

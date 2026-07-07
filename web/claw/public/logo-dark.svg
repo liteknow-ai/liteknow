@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" fill="none">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <!-- Shiba Inu office dog icon -->
+  <g transform="translate(10, 8)">
+    <!-- Left ear -->
+    <path d="M22 22 L14 6 L32 20 Z" fill="#D4A574" stroke="#8B6914" stroke-width="2" stroke-linejoin="round"/>
+    <!-- Right ear -->
+    <path d="M58 22 L66 6 L48 20 Z" fill="#D4A574" stroke="#8B6914" stroke-width="2" stroke-linejoin="round"/>
+    <!-- Head -->
+    <ellipse cx="40" cy="42" rx="28" ry="24" fill="#E8C4A0" stroke="#8B6914" stroke-width="2"/>
+    <!-- Face white area -->
+    <path d="M22 46 Q40 62 58 46 Q55 58 40 62 Q25 58 22 46" fill="#FFF5E6"/>
+    <!-- Muzzle -->
+    <ellipse cx="40" cy="52" rx="10" ry="7" fill="#FFF5E6" stroke="#8B6914" stroke-width="1.5"/>
+    <!-- Nose -->
+    <ellipse cx="40" cy="49" rx="3.5" ry="2.5" fill="#3D2817"/>
+    <!-- Glasses -->
+    <circle cx="30" cy="38" r="8" fill="none" stroke="#2D3748" stroke-width="2"/>
+    <circle cx="50" cy="38" r="8" fill="none" stroke="#2D3748" stroke-width="2"/>
+    <line x1="38" y1="38" x2="42" y2="38" stroke="#2D3748" stroke-width="2"/>
+    <!-- Eyes behind glasses -->
+    <circle cx="30" cy="38" r="2.5" fill="#3D2817"/>
+    <circle cx="50" cy="38" r="2.5" fill="#3D2817"/>
+    <!-- Mouth smile -->
+    <path d="M36 55 Q40 58 44 55" stroke="#3D2817" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <!-- Tie -->
+    <path d="M36 64 L44 64 L48 86 L40 92 L32 86 Z" fill="#E53E3E" stroke="#9B2C2C" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M36 64 L44 64 L44 70 L36 70 Z" fill="#C53030" stroke="#9B2C2C" stroke-width="1.5"/>
+    <!-- Tie knot highlight -->
+    <line x1="40" y1="70" x2="40" y2="88" stroke="#FC8181" stroke-width="1" opacity="0.6"/>
+  </g>
+  <!-- LiteClaw text -->
+  <text x="100" y="65" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#ffffff" letter-spacing="0.5">Lite</text>
+  <text x="195" y="65" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="44" font-weight="300" fill="#10b981" letter-spacing="1">Claw</text>
+</svg>

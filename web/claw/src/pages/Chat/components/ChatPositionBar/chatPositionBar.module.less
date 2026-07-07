@@ -1,0 +1,88 @@
+.positionBar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  gap: 14px;
+  cursor: pointer;
+  z-index: 5;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 0;
+  box-sizing: border-box;
+  // Absolute inside chatMessagesArea (position: relative + overflow: hidden).
+  // Placed on the LEFT side, aligned with chat content padding.
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  max-height: 80%;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.15);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+
+  &:hover {
+    width: 10px;
+    height: 10px;
+    background: rgba(0, 0, 0, 0.35);
+  }
+}
+
+.active {
+  width: 10px;
+  height: 10px;
+  background: #ff7f16;
+  box-shadow: 0 0 6px rgba(255, 127, 22, 0.5);
+}
+
+.hovered {
+  width: 10px;
+  height: 10px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+:global(.dark-mode) {
+  .dot {
+    background: rgba(255, 255, 255, 0.2);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+  }
+
+  .active {
+    background: #ff7f16;
+    box-shadow: 0 0 6px rgba(255, 127, 22, 0.5);
+  }
+
+  .hovered {
+    background: rgba(255, 255, 255, 0.45);
+  }
+}
+
+.positionBar::-webkit-scrollbar {
+  width: 2px;
+}
+
+.positionBar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.positionBar::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 1px;
+}
+
+:global(.dark-mode) .positionBar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+}

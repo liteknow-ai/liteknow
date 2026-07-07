@@ -1,0 +1,46 @@
+# ============================================================
+# AI Agent 统一阈值/参数配置
+# ============================================================
+# 所有 agent 模块的可调参数集中在此文件管理，
+# 修改后重启服务生效（或调用 clear_config_cache() 热更新）。
+# ============================================================
+
+# 意图识别器
+intent_classifier:
+  min_confidence: 0.5           # 低于此置信度的意图归类为 UNKNOWN
+
+# ReAct 迭代检索器
+react_retriever:
+  max_iterations: 3             # 最大迭代次数
+  min_coverage: 0.7             # 信息覆盖度阈值（达到即终止）
+  similarity_threshold: 0.72    # 初次检索相似度阈值
+  enable_rewrite: true          # 是否启用 Query 改写
+  retrieve_multiplier: 2.0      # 内部检索数量乘数（实际检索 top_k*multiplier，但最终返回仍为 top_k，为聚合器提供更多候选）
+
+# CoT 拆解器
+cot_decomposer:
+  max_tasks: 3                  # 最大子任务数
+
+# Query 改写器
+query_rewriter:
+  threshold_count: 3            # 结果少于该数量触发改写
+  threshold_score: 0.4          # 最高分低于该阈值触发改写
+  max_expand: 5                 # 改写最大扩展条数
+  rewrite_retrieve_ratio: 0.5   # 改写Query检索数量相对于 top_k 的比率（改写不喧宾夺主，留更多空间给原始Query）
+
+# 结果聚合器
+result_aggregator:
+  max_context_length: 4000      # 上下文最大字符数
+  min_content_length: 20        # 最小内容长度过滤
+  deduplicate_threshold: 0.85   # 关键词去重相似度阈值
+  score_filter_threshold: 0.3   # 向量分数过滤阈值
+
+# 输出格式化器
+output_formatter:
+  max_sources_display: 5        # 最多展示的知识来源数
+  include_similarity: true      # 是否展示相似度分数
+
+# LLM 生成默认参数
+llm:
+  temperature: 0.1              # 企业场景默认低温（精确性优先）
+  top_p: 0.8

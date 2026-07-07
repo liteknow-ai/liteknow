@@ -1,0 +1,75 @@
+{
+  "author" : "LiteKnow官方",
+  "category" : "data",
+  "configSchema" : [ {
+    "description" : "例如 jdbc:mysql://host:3306/db 或 jdbc:postgresql://host:5432/db",
+    "key" : "jdbc_url",
+    "label" : "JDBC 连接 URL",
+    "required" : true,
+    "type" : "string"
+  }, {
+    "description" : "数据库用户名",
+    "key" : "username",
+    "label" : "数据库用户名",
+    "required" : true,
+    "type" : "string"
+  }, {
+    "description" : "数据库密码",
+    "key" : "password",
+    "label" : "数据库密码",
+    "required" : true,
+    "type" : "password"
+  }, {
+    "default_value" : "com.mysql.cj.jdbc.Driver",
+    "description" : "JDBC 驱动类",
+    "key" : "driver_class",
+    "label" : "JDBC 驱动类",
+    "options" : [ {
+      "label" : "MySQL",
+      "value" : "com.mysql.cj.jdbc.Driver"
+    }, {
+      "label" : "PostgreSQL",
+      "value" : "org.postgresql.Driver"
+    }, {
+      "label" : "Oracle",
+      "value" : "oracle.jdbc.OracleDriver"
+    }, {
+      "label" : "SQL Server",
+      "value" : "com.microsoft.sqlserver.jdbc.SQLServerDriver"
+    }, {
+      "label" : "SQLite",
+      "value" : "org.sqlite.JDBC"
+    }, {
+      "label" : "H2",
+      "value" : "org.h2.Driver"
+    } ],
+    "required" : false,
+    "type" : "select"
+  } ],
+  "description" : "执行数据库写入操作（INSERT/UPDATE，需 WHERE 条件），支持预览模式",
+  "icon" : "✏️",
+  "name" : "数据库写入插件",
+  "pluginId" : "dbwrite",
+  "tags" : [ "数据库", "写入", "SQL" ],
+  "toolDefinitions" : [ {
+    "description" : "执行数据库写入操作（INSERT/UPDATE/DELETE，UPDATE/DELETE 必须包含 WHERE 条件）",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "preview" : {
+          "description" : "是否仅预览影响行数而不实际执行",
+          "type" : "boolean"
+        },
+        "sql" : {
+          "description" : "SQL 写入语句",
+          "type" : "string"
+        }
+      },
+      "required" : [ "sql", "preview" ],
+      "type" : "object"
+    },
+    "name" : "db_execute"
+  } ],
+  "version" : "1.2.0"
+}

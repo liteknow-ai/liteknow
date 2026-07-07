@@ -1,0 +1,56 @@
+{
+  "author" : "LiteKnow官方",
+  "category" : "office",
+  "configSchema" : [ {
+    "default_value" : "http://localhost:8080",
+    "description" : "LiteKnow API 后端基础地址（用于上传生成的文档）",
+    "key" : "backend_base_url",
+    "label" : "后端 API 地址",
+    "required" : false,
+    "type" : "string"
+  } ],
+  "description" : "将 Markdown 转换为 Word 文档（.docx），自动上传至存储服务返回下载链接",
+  "icon" : "\uD83D\uDCC4",
+  "name" : "文档生成插件",
+  "pluginId" : "docgen",
+  "tags" : [ "文档", "生成", "Markdown", "Word" ],
+  "toolDefinitions" : [ {
+    "description" : "将 Markdown 内容转换为 Word 文档（.docx），自动上传至存储服务并返回下载链接",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "markdownContent" : {
+          "description" : "Markdown 格式的文档内容",
+          "type" : "string"
+        },
+        "outputName" : {
+          "description" : "输出文件名（不含扩展名），不指定则自动生成",
+          "type" : "string"
+        }
+      },
+      "required" : [ "markdownContent", "outputName" ],
+      "type" : "object"
+    },
+    "name" : "doc_generate_word"
+  }, {
+    "description" : "生成 Excel 报表（.xlsx）",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "sheets" : {
+          "description" : "工作表定义列表，每个元素包含 sheetName 和 rows 字段",
+          "items" : {
+            "type" : "object"
+          },
+          "type" : "array"
+        }
+      },
+      "required" : [ "sheets" ],
+      "type" : "object"
+    },
+    "name" : "doc_generate_excel"
+  } ],
+  "version" : "1.0.0"
+}

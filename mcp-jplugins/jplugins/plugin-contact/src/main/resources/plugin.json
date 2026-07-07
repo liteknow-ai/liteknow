@@ -1,0 +1,71 @@
+{
+  "author" : "LiteKnow官方",
+  "category" : "system",
+  "configSchema" : [ {
+    "description" : "例如 ldap://ldap.example.com:389",
+    "key" : "ldap_url",
+    "label" : "LDAP 服务器地址",
+    "required" : true,
+    "type" : "string"
+  }, {
+    "description" : "例如 cn=admin,dc=example,dc=com",
+    "key" : "bind_dn",
+    "label" : "绑定 DN",
+    "required" : true,
+    "type" : "string"
+  }, {
+    "key" : "bind_password",
+    "label" : "绑定密码",
+    "required" : true,
+    "type" : "password"
+  }, {
+    "description" : "例如 dc=example,dc=com",
+    "key" : "search_base",
+    "label" : "搜索基路径",
+    "required" : true,
+    "type" : "string"
+  }, {
+    "default_value" : "(objectClass=person)",
+    "description" : "LDAP 搜索过滤器",
+    "key" : "search_filter",
+    "label" : "搜索过滤器",
+    "required" : false,
+    "type" : "string"
+  } ],
+  "description" : "搜索联系人（支持 cn/sn/uid 查询）、列出组织部门列表",
+  "icon" : "\uD83D\uDC65",
+  "name" : "联系人插件",
+  "pluginId" : "contact",
+  "tags" : [ "联系人", "组织", "LDAP" ],
+  "toolDefinitions" : [ {
+    "description" : "列出组织部门列表",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "name" : "contact_list_departments"
+  }, {
+    "description" : "搜索联系人（支持 cn/sn/uid 查询）",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "keyword" : {
+          "description" : "搜索关键词",
+          "type" : "string"
+        },
+        "searchBase" : {
+          "description" : "搜索基路径，为空则搜索全部",
+          "type" : "string"
+        }
+      },
+      "required" : [ "keyword", "searchBase" ],
+      "type" : "object"
+    },
+    "name" : "contact_search_user"
+  } ],
+  "version" : "1.0.0"
+}

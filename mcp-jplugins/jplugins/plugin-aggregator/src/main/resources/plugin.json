@@ -1,0 +1,87 @@
+{
+  "author" : "LiteKnow官方",
+  "category" : "data",
+  "configSchema" : [ ],
+  "description" : "对数据进行统计分析、分组统计、排序，支持多种运算",
+  "icon" : "\uD83D\uDCCA",
+  "name" : "聚合计算插件",
+  "pluginId" : "aggregator",
+  "tags" : [ "统计", "聚合", "计算" ],
+  "toolDefinitions" : [ {
+    "description" : "对一组数值数据进行统计分析，支持 sum/avg/min/max/count 等操作",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "operations" : {
+          "description" : "统计操作列表：sum / avg / min / max / count",
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "values" : {
+          "description" : "数值数组",
+          "items" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "type" : "array"
+        }
+      },
+      "required" : [ "values", "operations" ],
+      "type" : "object"
+    },
+    "name" : "statistics_calc"
+  }, {
+    "description" : "根据分组标签对数据进行分组统计分析",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "labels" : {
+          "description" : "分组标签数组，与 values 一一对应",
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "values" : {
+          "description" : "数值数组",
+          "items" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "type" : "array"
+        }
+      },
+      "required" : [ "values", "labels" ],
+      "type" : "object"
+    },
+    "name" : "data_group"
+  }, {
+    "description" : "对数组进行排序，支持升序和降序",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "order" : {
+          "description" : "排序顺序：asc（升序）/ desc（降序），默认 asc",
+          "type" : "string"
+        },
+        "values" : {
+          "description" : "数值数组",
+          "items" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "type" : "array"
+        }
+      },
+      "required" : [ "values", "order" ],
+      "type" : "object"
+    },
+    "name" : "data_sort"
+  } ],
+  "version" : "1.0.0"
+}

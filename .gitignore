@@ -1,0 +1,45 @@
+# === Java 构建输出 ===
+**/target/
+*.class
+*.jar
+*.war
+*.iml
+
+# === 前端构建输出 ===
+/web/admin/dist/
+/web/admin/node_modules/
+/web/claw/dist/
+/web/claw/node_modules/
+
+# === Python ===
+**/__pycache__/
+*.pyc
+*.pyo
+.venv/
+ai/.venv/
+mcp-pyplugins/**/__pycache__/
+
+# === IDE ===
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# === 本地运行时数据 ===
+/uploads/
+/data/
+/logs/
+/out/
+/workspace/
+/.uploads/
+
+# === 环境变量（含密码/密钥） ===
+.env
+**/.env
+
+# === AI 编码代理指令（对开源社区无价值） ===
+AGENTS.md
+
+# === 系统 ===
+.DS_Store
+Thumbs.db

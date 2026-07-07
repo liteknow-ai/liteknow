@@ -1,0 +1,63 @@
+spring:
+  datasource:
+    driver-class-name: org.sqlite.JDBC
+    url: jdbc:sqlite:./target/test-ailite.db
+    username:
+    password:
+
+  flyway:
+    enabled: true
+    # 使用测试专用的 consolidated 迁移脚本（包含所有表结构 + 种子数据）
+    locations: classpath:db/migration/sqlite-test
+    baseline-on-migrate: true
+    baseline-version: 0
+    validate-on-migrate: false
+
+  sql:
+    init:
+      mode: never
+
+ailite:
+  upload:
+    path: ./target/test-uploads
+  ai-service:
+    url: http://localhost:18000
+  s3:
+    endpoint: http://localhost:9000
+    access-key: minioadmin
+    secret-key: minioadmin
+    bucket: liteknow-documents
+  intent:
+    keyword:
+      enabled: true
+    embedding:
+      enabled: false
+    llm:
+      enabled: false
+    inherit:
+      history-size: 3
+      confidence-threshold: 0.7
+    reclassify:
+      max-times: 2
+      retry-threshold: 3
+  agent:
+    react-loop:
+      max-iterations: 10
+      self-healing:
+        enabled: true
+        max-reclassify-times: 2
+        retry-threshold: 3
+      tool-search:
+        enabled: false
+        max-results: 5
+  memory:
+    l1:
+      enabled: true
+      max-tokens: 4096
+      compression-threshold: 3072
+    l2:
+      enabled: true
+    cleanup:
+      session-ttl: 86400
+      interval: 3600
+  internal-token: test-internal-token

@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>轻知 LiteKnow · 系统整体架构图</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    background: #F7F8FA;
+    color: #1a1a2e;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+  .hero {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .hero h1 {
+    font-size: 26px;
+    font-weight: 500;
+    color: #1a1a2e;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+  .hero p {
+    font-size: 13px;
+    color: #888;
+  }
+  .badge {
+    display: inline-block;
+    background: #E8F4FD;
+    color: #1565C0;
+    border: 0.5px solid #BBDEFB;
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1a1a2e;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 0.5px solid #E0E0E8;
+  }
+  .section-title span {
+    font-size: 12px;
+    font-weight: 400;
+    color: #888;
+    margin-left: 8px;
+  }
+
+  /* ===== 分层架构 ===== */
+  .arch-wrap {
+    background: #fff;
+    border: 0.5px solid #E0E0E8;
+    border-radius: 14px;
+    padding: 28px 24px;
+    margin-bottom: 32px;
+    overflow-x: auto;
+  }
+  .layers {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 700px;
+  }
+  .layer-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .layer-label {
+    width: 72px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: horizontal-tb;
+    font-size: 11px;
+    font-weight: 500;
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 6px;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .layer-body {
+    flex: 1;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .node-card {
+    border-radius: 8px;
+    padding: 8px 12px;
+    border: 0.5px solid transparent;
+    font-size: 12px;
+    line-height: 1.5;
+    cursor: default;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .node-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .node-card .node-icon {
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+  .node-card .node-name {
+    font-weight: 500;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .node-card .node-desc {
+    font-size: 11px;
+    color: inherit;
+    opacity: 0.75;
+    white-space: nowrap;
+  }
+
+  /* 层颜色 */
+  .lyr-ext  { background: #6C7A35; }
+  .lyr-dmz  { background: #5C62A0; }
+  .lyr-l1   { background: #2E6DB5; }
+  .lyr-l2   { background: #2E7D32; }
+  .lyr-l3   { background: #BF5F00; }
+  .lyr-l4   { background: #6A1B9A; }
+  .lyr-l5   { background: #37474F; }
+  .lyr-l6   { background: #C62828; }
+  .lyr-sys  { background: #6C7A35; }
+
+  .body-ext  { background: #F9FBEC; border-color: #C9D260; }
+  .body-dmz  { background: #ECEEF8; border-color: #9099D8; }
+  .body-l1   { background: #E8F1FB; border-color: #7AAEE0; }
+  .body-l2   { background: #E8F5E9; border-color: #81C784; }
+  .body-l3   { background: #FFF3E0; border-color: #FFCC80; }
+  .body-l4   { background: #F3E5F5; border-color: #CE93D8; }
+  .body-l5   { background: #ECEFF1; border-color: #B0BEC5; }
+  .body-l6   { background: #FFEBEE; border-color: #EF9A9A; }
+  .body-sys  { background: #F9FBEC; border-color: #C9D260; }
+
+  .card-ext  { background: #EEF2C8; border-color: #B5BD68; color: #3A4010; }
+  .card-dmz  { background: #DCDFFF; border-color: #7B82D6; color: #252870; }
+  .card-l1   { background: #D0E8FF; border-color: #5B9BD5; color: #0D3A6B; }
+  .card-l2   { background: #D4EDDA; border-color: #5CB85C; color: #155724; }
+  .card-l3   { background: #FFE5B4; border-color: #F0A000; color: #5D2E00; }
+  .card-l4   { background: #EDD6FF; border-color: #B87FD8; color: #3E0068; }
+  .card-l5   { background: #E0E7EC; border-color: #8FA8B8; color: #263238; }
+  .card-l6   { background: #FFD6D6; border-color: #F08080; color: #7F1D1D; }
+  .card-sys  { background: #EEF2C8; border-color: #B5BD68; color: #3A4010; }
+
+  .layer-arrow {
+    text-align: center;
+    color: #B0B8C8;
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 0;
+    margin-left: 82px;
+    position: relative;
+  }
+  .layer-arrow::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 10px;
+    background: #C0C8D8;
+    margin: 0 auto;
+  }
+
+  /* ===== 数据流图 ===== */
+  .flow-wrap {
+    background: #fff;
+    border: 0.5px solid #E0E0E8;
+    border-radius: 14px;
+    padding: 28px 24px;
+    margin-bottom: 32px;
+    overflow-x: auto;
+  }
+  .dataflow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-width: 760px;
+    padding: 8px 0;
+  }
+  .flow-node {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+  .flow-icon-box {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    border: 0.5px solid transparent;
+  }
+  .flow-name {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .flow-desc {
+    font-size: 11px;
+    color: #888;
+  }
+  .flow-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 56px;
+    flex-shrink: 0;
+    font-size: 11px;
+    color: #888;
+    gap: 4px;
+  }
+  .flow-line {
+    width: 100%;
+    height: 1px;
+    background: #D0D8E8;
+    position: relative;
+  }
+  .flow-line::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: -4px;
+    width: 0;
+    height: 0;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-left: 7px solid #B0B8C8;
+  }
+  .flow-line.dashed {
+    background: repeating-linear-gradient(90deg, #B0B8C8 0, #B0B8C8 6px, transparent 6px, transparent 10px);
+    height: 1px;
+  }
+  .flow-label {
+    font-size: 10px;
+    color: #B0B8C8;
+    white-space: nowrap;
+  }
+
+  /* ===== 部署拓扑 ===== */
+  .deploy-wrap {
+    background: #fff;
+    border: 0.5px solid #E0E0E8;
+    border-radius: 14px;
+    padding: 28px 24px;
+    margin-bottom: 32px;
+  }
+  .host-card {
+    border: 1.5px solid #FFCC80;
+    border-radius: 12px;
+    background: #FFF9F0;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+  .host-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #BF5F00;
+    margin-bottom: 4px;
+  }
+  .host-meta {
+    font-size: 11px;
+    color: #888;
+  }
+  .docker-card {
+    border: 0.5px solid #D0D8E8;
+    border-radius: 10px;
+    background: #F8F9FC;
+    padding: 16px 20px;
+  }
+  .docker-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: #555;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .svc-groups {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .svc-group {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 0.5px solid transparent;
+  }
+  .svc-group-title {
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+  }
+  .svc-group-body {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .svc-item {
+    border-radius: 6px;
+    padding: 7px 10px;
+    border: 0.5px solid transparent;
+  }
+  .svc-item-name {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .svc-item-port {
+    font-size: 11px;
+    opacity: 0.75;
+  }
+
+  /* Web 服务 */
+  .svc-web .svc-group-title { background: #BBDEFB; color: #0D47A1; }
+  .svc-web { border-color: #90CAF9; background: #E3F2FD; }
+  .svc-web .svc-item { background: #D1EAF8; border-color: #90CAF9; color: #0D47A1; }
+
+  /* 后端服务 */
+  .svc-app .svc-group-title { background: #C8E6C9; color: #1B5E20; }
+  .svc-app { border-color: #A5D6A7; background: #E8F5E9; }
+  .svc-app .svc-item { background: #D4EDDA; border-color: #A5D6A7; color: #1B5E20; }
+
+  /* 存储服务 */
+  .svc-data .svc-group-title { background: #CFD8DC; color: #263238; }
+  .svc-data { border-color: #B0BEC5; background: #ECEFF1; }
+  .svc-data .svc-item { background: #E0E7EC; border-color: #B0BEC5; color: #263238; }
+
+  /* ===== 原则表格 ===== */
+  .principles {
+    background: #fff;
+    border: 0.5px solid #E0E0E8;
+    border-radius: 14px;
+    padding: 28px 24px;
+    margin-bottom: 32px;
+  }
+  .principle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .principle-card {
+    border-radius: 10px;
+    padding: 14px 16px;
+    border: 0.5px solid #E8ECF4;
+    background: #F8F9FC;
+  }
+  .principle-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #1a1a2e;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .principle-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .principle-desc {
+    font-size: 12px;
+    color: #666;
+    line-height: 1.6;
+  }
+
+  /* 标签 */
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+    background: #fff;
+    border: 0.5px solid #E0E0E8;
+    border-radius: 10px;
+    padding: 6px;
+    width: fit-content;
+  }
+  .nav-tab {
+    padding: 6px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: #666;
+    transition: all 0.15s;
+  }
+  .nav-tab.active {
+    background: #1a1a2e;
+    color: #fff;
+    font-weight: 500;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: #B0B8C8;
+    padding-top: 20px;
+    border-top: 0.5px solid #E8ECF4;
+  }
+
+  /* 连接箭头区域 */
+  .layer-connect {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 82px;
+    margin-bottom: 0;
+    height: 18px;
+  }
+  .connect-line {
+    height: 18px;
+    width: 1.5px;
+    background: linear-gradient(to bottom, #C0C8D8, #C0C8D8);
+    margin: 0 auto;
+    position: relative;
+  }
+  .connect-arrow {
+    display: flex;
+    justify-content: center;
+    color: #B0B8C8;
+    font-size: 12px;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <div class="badge">v1.0 · 2026-06-09</div>
+    <h1>轻知 LiteKnow · 系统整体架构</h1>
+    <p>轻量化私有化企业 AI 中台 · 全内网闭环 · CPU 纯推理 · 16G 低配可用</p>
+  </div>
+
+  <!-- 导航 Tabs -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('arch')">系统分层架构</button>
+    <button class="nav-tab" onclick="switchTab('flow')">核心数据流</button>
+    <button class="nav-tab" onclick="switchTab('deploy')">部署拓扑</button>
+    <button class="nav-tab" onclick="switchTab('principles')">架构原则</button>
+  </div>
+
+  <!-- 1. 系统分层架构 -->
+  <div id="tab-arch" class="tab-panel active">
+    <div class="arch-wrap">
+      <div class="section-title">系统分层架构 <span>9 层 · 从外网接入到基础设施</span></div>
+      <div class="layers">
+
+        <!-- 外网接入层 -->
+        <div class="layer-row">
+          <div class="layer-label lyr-ext">外网<br/>接入层</div>
+          <div class="layer-body body-ext">
+            <div class="node-card card-ext">
+              <div class="node-name">微信生态</div>
+              <div class="node-desc">公众号 / 小程序</div>
+            </div>
+            <div class="node-card card-ext">
+              <div class="node-name">飞书接入</div>
+              <div class="node-desc">机器人 / 工作台</div>
+            </div>
+            <div class="node-card card-ext">
+              <div class="node-name">企业微信</div>
+              <div class="node-desc">办公 / 客户</div>
+            </div>
+            <div class="node-card card-ext">
+              <div class="node-name">Web 浏览器</div>
+              <div class="node-desc">管理后台</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-connect"><div style="width:100%;height:14px;display:flex;justify-content:center;align-items:center;"><svg width="14" height="14" viewBox="0 0 14 14"><line x1="7" y1="0" x2="7" y2="10" stroke="#C0C8D8" stroke-width="1.5"/><polygon points="4,8 10,8 7,13" fill="#C0C8D8"/></svg></div></div>
+
+        <!-- DMZ -->
+        <div class="layer-row">
+          <div class="layer-label lyr-dmz">隔离<br/>网关</div>
+          <div class="layer-body body-dmz">
+            <div class="node-card card-dmz">
+              <div class="node-name">Nginx 反向代理</div>
+              <div class="node-desc">流量分发 / SSL 卸载</div>
+            </div>
+            <div class="node-card card-dmz">
+              <div class="node-name">消息脱敏网关</div>
+              <div class="node-desc">敏感词过滤 / 白名单</div>
+            </div>
+            <div class="node-card card-dmz">
+              <div class="node-name">统一认证</div>
+              <div class="node-desc">JWT / OAuth2</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-connect"><div style="width:100%;height:14px;display:flex;justify-content:center;align-items:center;"><svg width="14" height="14" viewBox="0 0 14 14"><line x1="7" y1="0" x2="7" y2="10" stroke="#C0C8D8" stroke-width="1.5"/><polygon points="4,8 10,8 7,13" fill="#C0C8D8"/></svg></div></div>
+
+        <!-- 接入层 -->
+        <div class="layer-row">
+          <div class="layer-label lyr-l1">接入层</div>
+          <div class="layer-body body-l1">
+            <div class="node-card card-l1">
+              <div class="node-name">API 网关</div>
+              <div class="node-desc">RESTful API</div>
+            </div>
+            <div class="node-card card-l1">
+              <div class="node-name">WebSocket</div>
+              <div class="node-desc">实时推送</div>
+            </div>
+            <div class="node-card card-l1">
+              <div class="node-name">消息路由</div>
+              <div class="node-desc">协议转换</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-connect"><div style="width:100%;height:14px;display:flex;justify-content:center;align-items:center;"><svg width="14" height="14" viewBox="0 0 14 14"><line x1="7" y1="0" x2="7" y2="10" stroke="#C0C8D8" stroke-width="1.5"/><polygon points="4,8 10,8 7,13" fill="#C0C8D8"/></svg></div></div>
+
+        <!-- 应用层 -->
+        <div class="layer-row">
+          <div class="layer-label lyr-l2">应用层<br/><span style="font-size:10px;opacity:.85">8 大模块</span></div>
+          <div class="layer-body body-l2">
+            <div class="node-card card-l2">
+              <div class="node-name">知识库模块</div>
+              <div class="node-desc">知识空间 / 多源同步 / 召回测试</div>
+            </div>
+            <div class="node-card card-l2">
+              <div class="node-name">MCP 插件生态</div>
+              <div class="node-desc">插件市场 / 协议适配 / 权限管控</div>
+            </div>
+            <div class="node-card card-l2">
+              <div class="node-name">AI 智能体</div>
+              <div class="node-desc">角色定义 / 资源绑定 / 自主推理</div>
+            </div>
+            <div class="node-card card-l2">
+              <div class="node-name">低代码工作流</div>
+              <div class="node-desc">可视化编排 / 触发器 / 行业模板</div>
+            </div>
+            <div class="node-card card-l2">
+              <div class="node-name">企业联接器</div>
+              <div class="node-desc">老旧系统集成 / 多协议适配</div>
+            </div>
+            <div class="node-card card-l2">
+              <div class="node-name">开放对接</div>
+              <div class="node-desc">飞书 / 企微 / 微信 / 内外网透传</div>
+            </div>
+            <div class="node-card card-l2">
+              <div class="node-name">模型微调</div>
+              <div class="node-desc">LoRA 低秩适配 / 小样本全内网</div>
+            </div>
+            <div class="node-card card-l2">
+              <div class="node-name">权限与运维</div>
+              <div class="node-desc">RBAC 三级 / 多租户逻辑隔离</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-connect"><div style="width:100%;height:14px;display:flex;justify-content:center;align-items:center;"><svg width="14" height="14" viewBox="0 0 14 14"><line x1="7" y1="0" x2="7" y2="10" stroke="#C0C8D8" stroke-width="1.5"/><polygon points="4,8 10,8 7,13" fill="#C0C8D8"/></svg></div></div>
+
+        <!-- 引擎层 -->
+        <div class="layer-row">
+          <div class="layer-label lyr-l3">引擎层</div>
+          <div class="layer-body body-l3">
+            <div class="node-card card-l3">
+              <div class="node-name">大模型推理引擎</div>
+              <div class="node-desc">CPU 纯推理 / 多模型切换</div>
+            </div>
+            <div class="node-card card-l3">
+              <div class="node-name">RAG 检索引擎</div>
+              <div class="node-desc">向量 / BM25 / RRF / CrossEncoder</div>
+            </div>
+            <div class="node-card card-l3">
+              <div class="node-name">Dify 工作流引擎</div>
+              <div class="node-desc">二次开发轻量化 / CPU 调度</div>
+            </div>
+            <div class="node-card card-l3">
+              <div class="node-name">Agent 调度内核</div>
+              <div class="node-desc">自研 ReAct / 多轮任务拆解</div>
+            </div>
+            <div class="node-card card-l3">
+              <div class="node-name">OCR 识别引擎</div>
+              <div class="node-desc">Tesseract / MinerU / Docling</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-connect"><div style="width:100%;height:14px;display:flex;justify-content:center;align-items:center;"><svg width="14" height="14" viewBox="0 0 14 14"><line x1="7" y1="0" x2="7" y2="10" stroke="#C0C8D8" stroke-width="1.5"/><polygon points="4,8 10,8 7,13" fill="#C0C8D8"/></svg></div></div>
+
+        <!-- 集成层 -->
+        <div class="layer-row">
+          <div class="layer-label lyr-l4">集成层</div>
+          <div class="layer-body body-l4">
+            <div class="node-card card-l4">
+              <div class="node-name">Apache Camel</div>
+              <div class="node-desc">协议适配 / 数据路由</div>
+            </div>
+            <div class="node-card card-l4">
+              <div class="node-name">JDBC 直连</div>
+              <div class="node-desc">MySQL / SQL Server</div>
+            </div>
+            <div class="node-card card-l4">
+              <div class="node-name">Selenium 抓取</div>
+              <div class="node-desc">老旧网页轻量化爬取</div>
+            </div>
+            <div class="node-card card-l4">
+              <div class="node-name">Groovy 脚本</div>
+              <div class="node-desc">非标数据动态清洗</div>
+            </div>
+            <div class="node-card card-l4">
+              <div class="node-name">Canal 增量</div>
+              <div class="node-desc">binlog 日志增量监听</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-connect"><div style="width:100%;height:14px;display:flex;justify-content:center;align-items:center;"><svg width="14" height="14" viewBox="0 0 14 14"><line x1="7" y1="0" x2="7" y2="10" stroke="#C0C8D8" stroke-width="1.5"/><polygon points="4,8 10,8 7,13" fill="#C0C8D8"/></svg></div></div>
+
+        <!-- 数据层 -->
+        <div class="layer-row">
+          <div class="layer-label lyr-l5">数据层</div>
+          <div class="layer-body body-l5">
+            <div class="node-card card-l5">
+              <div class="node-name">MySQL 8.0</div>
+              <div class="node-desc">结构化事务 / 字段级加密</div>
+            </div>
+            <div class="node-card card-l5">
+              <div class="node-name">MinIO</div>
+              <div class="node-desc">对象存储 / 文档 / 图片</div>
+            </div>
+            <div class="node-card card-l5">
+              <div class="node-name">Milvus 2.x</div>
+              <div class="node-desc">向量检索引擎 / 语义检索</div>
+            </div>
+            <div class="node-card card-l5">
+              <div class="node-name">Elasticsearch 7.x</div>
+              <div class="node-desc">全文检索 / 日志审计</div>
+            </div>
+            <div class="node-card card-l5">
+              <div class="node-name">Redis</div>
+              <div class="node-desc">缓存 / 分布式锁 / 会话</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 外部系统 -->
+        <div style="display:flex;gap:10px;margin-top:4px;">
+          <div style="width:72px;flex-shrink:0;"></div>
+          <div class="layer-body body-sys" style="border-style:dashed;">
+            <div style="font-size:11px;color:#7A8A20;font-weight:500;margin-right:6px;">外部存量系统 (集成层对接)</div>
+            <div class="node-card card-sys">ERP 系统</div>
+            <div class="node-card card-sys">OA 系统</div>
+            <div class="node-card card-sys">CRM 系统</div>
+            <div class="node-card card-sys" style="white-space:nowrap;">老旧数据库 / 网页</div>
+          </div>
+        </div>
+
+        <!-- 基建层 -->
+        <div style="margin-top:12px;padding:12px 14px;background:#FFF0F0;border:1px dashed #EF9A9A;border-radius:10px;">
+          <div style="font-size:11px;font-weight:500;color:#C62828;margin-bottom:8px;">基建层 · 私有化运维 (贯穿全栈)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <div class="node-card card-l6">
+              <div class="node-name">Docker Compose</div>
+              <div class="node-desc">容器化编排</div>
+            </div>
+            <div class="node-card card-l6">
+              <div class="node-name">Prometheus + Grafana</div>
+              <div class="node-desc">指标监控 / 告警</div>
+            </div>
+            <div class="node-card card-l6">
+              <div class="node-name">自研运维工具</div>
+              <div class="node-desc">一键部署 / 备份 / 升级</div>
+            </div>
+            <div class="node-card card-l6">
+              <div class="node-name">操作审计</div>
+              <div class="node-desc">全链路日志溯源</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 核心数据流 -->
+  <div id="tab-flow" class="tab-panel">
+    <div class="flow-wrap">
+      <div class="section-title">核心数据流 <span>端到端请求链路</span></div>
+      <div class="dataflow">
+
+        <div class="flow-node">
+          <div class="flow-icon-box" style="background:#E8EAF6;border-color:#9FA8DA;">
+            <span style="font-size:22px;">&#128100;</span>
+          </div>
+          <div class="flow-name">用户请求</div>
+          <div class="flow-desc">外网端</div>
+        </div>
+
+        <div class="flow-arrow">
+          <div class="flow-label">外网请求</div>
+          <div class="flow-line"></div>
+        </div>
+
+        <div class="flow-node">
+          <div class="flow-icon-box" style="background:#FFF9C4;border-color:#FFF176;">
+            <span style="font-size:22px;">&#128737;</span>
+          </div>
+          <div class="flow-name">脱敏网关</div>
+          <div class="flow-desc">敏感词过滤 / 白名单</div>
+        </div>
+
+        <div class="flow-arrow">
+          <div class="flow-label">脱敏透传</div>
+          <div class="flow-line"></div>
+        </div>
+
+        <div class="flow-node">
+          <div class="flow-icon-box" style="background:#C8E6C9;border-color:#81C784;">
+            <span style="font-size:22px;">&#128241;</span>
+          </div>
+          <div class="flow-name">应用层</div>
+          <div class="flow-desc">知识库 / 智能体 / 工作流</div>
+        </div>
+
+        <div class="flow-arrow">
+          <div class="flow-label">调用引擎</div>
+          <div class="flow-line"></div>
+        </div>
+
+        <div class="flow-node">
+          <div class="flow-icon-box" style="background:#FFE0B2;border-color:#FFCC80;">
+            <span style="font-size:22px;">&#9881;</span>
+          </div>
+          <div class="flow-name">引擎层</div>
+          <div class="flow-desc">RAG / AI推理 / 工作流</div>
+        </div>
+
+        <div class="flow-arrow">
+          <div class="flow-label">读写数据</div>
+          <div class="flow-line"></div>
+        </div>
+
+        <div class="flow-node">
+          <div class="flow-icon-box" style="background:#CFD8DC;border-color:#B0BEC5;">
+            <span style="font-size:22px;">&#128190;</span>
+          </div>
+          <div class="flow-name">数据层</div>
+          <div class="flow-desc">MySQL / MinIO / Milvus</div>
+        </div>
+
+      </div>
+
+      <!-- 集成旁路 -->
+      <div style="display:flex;align-items:center;gap:0;margin-top:20px;padding-top:16px;border-top:0.5px dashed #E0E0E8;min-width:760px;overflow-x:auto;">
+        <div style="width:100px;text-align:center;flex-shrink:0;">
+          <div style="font-size:11px;color:#888;border:0.5px dashed #C8C8D8;border-radius:6px;padding:3px 6px;">应用层旁路</div>
+        </div>
+        <div style="flex:1;display:flex;align-items:center;gap:0;">
+          <div style="flex:1;height:1px;background:repeating-linear-gradient(90deg,#B0B8C8 0,#B0B8C8 6px,transparent 6px,transparent 10px);position:relative;">
+            <div style="position:absolute;right:-1px;top:-4px;width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:7px solid #B0B8C8;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;margin:0 8px;">
+            <div class="flow-icon-box" style="background:#E1BEE7;border-color:#CE93D8;width:46px;height:46px;">
+              <span style="font-size:18px;">&#128279;</span>
+            </div>
+            <div class="flow-name" style="margin-top:6px;">集成层</div>
+            <div class="flow-desc">Camel / JDBC / Selenium</div>
+          </div>
+          <div style="flex:1;height:1px;background:repeating-linear-gradient(90deg,#B0B8C8 0,#B0B8C8 6px,transparent 6px,transparent 10px);position:relative;">
+            <div style="position:absolute;right:-1px;top:-4px;width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:7px solid #B0B8C8;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;margin:0 8px;">
+            <div class="flow-icon-box" style="background:#F9FBEC;border-color:#C9D260;width:46px;height:46px;">
+              <span style="font-size:18px;">&#127970;</span>
+            </div>
+            <div class="flow-name" style="margin-top:6px;">存量系统</div>
+            <div class="flow-desc">ERP / OA / CRM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 部署拓扑 -->
+  <div id="tab-deploy" class="tab-panel">
+    <div class="deploy-wrap">
+      <div class="section-title">部署拓扑 <span>单机方案 · 16GB 低配服务器</span></div>
+
+      <div class="host-card">
+        <div class="host-title">物理机 / VM</div>
+        <div class="host-meta">16GB RAM &nbsp;·&nbsp; 4 核 CPU &nbsp;·&nbsp; 无 GPU &nbsp;·&nbsp; 全内网私有化部署</div>
+      </div>
+
+      <div class="docker-card">
+        <div class="docker-title">
+          <span style="font-size:16px;">&#128051;</span>
+          Docker Compose 编排
+        </div>
+        <div class="svc-groups">
+
+          <div class="svc-group svc-web">
+            <div class="svc-group-title">Web 服务</div>
+            <div class="svc-group-body">
+              <div class="svc-item">
+                <div class="svc-item-name">Nginx</div>
+                <div class="svc-item-port">端口 80 / 443</div>
+              </div>
+              <div class="svc-item">
+                <div class="svc-item-name">前端静态资源</div>
+                <div class="svc-item-port">Vue3 SPA</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="svc-group svc-app">
+            <div class="svc-group-title">后端服务</div>
+            <div class="svc-group-body">
+              <div class="svc-item">
+                <div class="svc-item-name">API 服务</div>
+                <div class="svc-item-port">:8080 · Spring Boot 3.x</div>
+              </div>
+              <div class="svc-item">
+                <div class="svc-item-name">AI 推理引擎</div>
+                <div class="svc-item-port">:8000 · FastAPI</div>
+              </div>
+              <div class="svc-item">
+                <div class="svc-item-name">Dify 工作流</div>
+                <div class="svc-item-port">:5000</div>
+              </div>
+              <div class="svc-item">
+                <div class="svc-item-name">MCP 宿主</div>
+                <div class="svc-item-port">jhost + pyhost</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="svc-group svc-data">
+            <div class="svc-group-title">存储服务</div>
+            <div class="svc-group-body">
+              <div class="svc-item">
+                <div class="svc-item-name">MySQL 8.0</div>
+                <div class="svc-item-port">:3306</div>
+              </div>
+              <div class="svc-item">
+                <div class="svc-item-name">MinIO</div>
+                <div class="svc-item-port">:9000</div>
+              </div>
+              <div class="svc-item">
+                <div class="svc-item-name">Milvus</div>
+                <div class="svc-item-port">:19530</div>
+              </div>
+              <div class="svc-item">
+                <div class="svc-item-name">Elasticsearch</div>
+                <div class="svc-item-port">:9200</div>
+              </div>
+              <div class="svc-item">
+                <div class="svc-item-name">Redis</div>
+                <div class="svc-item-port">:6379</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 连接关系说明 -->
+        <div style="margin-top:14px;padding:10px 12px;background:#F0F4FA;border-radius:8px;font-size:12px;color:#666;display:flex;gap:16px;flex-wrap:wrap;">
+          <span>Web 服务 → 后端服务</span>
+          <span style="color:#D0D8E8;">|</span>
+          <span>后端服务 → 存储服务</span>
+          <span style="color:#D0D8E8;">|</span>
+          <span style="color:#B0B8C8;">全部容器通过 Docker Compose 内部网络互通</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 4. 架构原则 -->
+  <div id="tab-principles" class="tab-panel">
+    <div class="principles">
+      <div class="section-title">架构核心原则 <span>5 大设计理念</span></div>
+      <div class="principle-grid">
+        <div class="principle-card">
+          <div class="principle-title">
+            <div class="principle-dot" style="background:#2E6DB5;"></div>
+            全内网私有化闭环
+          </div>
+          <div class="principle-desc">所有组件、算力、数据、日志 100% 无公网依赖，支持完全离线运行</div>
+        </div>
+        <div class="principle-card">
+          <div class="principle-title">
+            <div class="principle-dot" style="background:#2E7D32;"></div>
+            极致轻量化适配
+          </div>
+          <div class="principle-desc">精简微服务冗余架构，16G 低配服务器 + CPU 纯推理稳定运行</div>
+        </div>
+        <div class="principle-card">
+          <div class="principle-title">
+            <div class="principle-dot" style="background:#BF5F00;"></div>
+            零代码业务落地
+          </div>
+          <div class="principle-desc">可视化配置全流程，业务人员自主完成对接、配置与运维</div>
+        </div>
+        <div class="principle-card">
+          <div class="principle-title">
+            <div class="principle-dot" style="background:#6A1B9A;"></div>
+            老旧系统全兼容
+          </div>
+          <div class="principle-desc">无 API / 闭源 / 碎片化系统零侵入集成，无需改造原有系统</div>
+        </div>
+        <div class="principle-card">
+          <div class="principle-title">
+            <div class="principle-dot" style="background:#C62828;"></div>
+            公私域安全联动
+          </div>
+          <div class="principle-desc">内网算力自持 + 外网脱敏透传，原始数据全程不跨网传输</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    轻知 LiteKnow · 系统架构文档 v1.0 &nbsp;·&nbsp; 2026-06-09 &nbsp;·&nbsp;
+    颜色标识：蓝 = 接入/数据层 · 绿 = 应用层 · 橙 = 引擎层 · 紫 = 集成层 · 红 = 基建层 · 黄绿 = 外网/外部系统
+  </div>
+
+</div>
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.nav-tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+  event.target.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+</script>
+</body>
+</html>

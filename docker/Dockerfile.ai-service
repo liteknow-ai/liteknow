@@ -1,0 +1,30 @@
+# ============================================================
+# AI 服务 - Python FastAPI (RAG + 模型微调)
+# ============================================================
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# 安装编译依赖和工具（LLaMA-Factory/training 需要 git）
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    gcc g++ git curl && \
+    rm -rf /var/lib/apt/lists/*
+
+# 先复制 requirements.txt，利用 Docker 缓存加速 pip 安装
+COPY ai-service/requirements.txt .
+
+# 使用清华镜像源加速安装
+# 注意：torch 等大型包约 2.5GB，安装时间较长
+RUN pip install --no-cache-dir -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+# 复制应用代码
+COPY ai-service/app ./app
+
+# 创建必要目录
+RUN mkdir -p /app/models /app/uploads /app/data \
+    /app/datasets /app/finetune-output /app/train-logs /app/evaluations
+
+EXPOSE 8000
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

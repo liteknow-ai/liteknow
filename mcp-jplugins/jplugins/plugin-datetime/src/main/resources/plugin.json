@@ -1,0 +1,73 @@
+{
+  "author" : "LiteKnow官方",
+  "category" : "system",
+  "configSchema" : [ ],
+  "description" : "获取当前日期时间、日期加减计算、计算两个日期的差值",
+  "icon" : "\uD83D\uDD50",
+  "name" : "日期时间插件",
+  "pluginId" : "datetime",
+  "tags" : [ "日期", "时间", "工具" ],
+  "toolDefinitions" : [ {
+    "description" : "获取当前日期时间，包括年月日时分秒、星期几、时区信息",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "timezone" : {
+          "description" : "时区，如 Asia/Shanghai",
+          "type" : "string"
+        }
+      },
+      "required" : [ "timezone" ],
+      "type" : "object"
+    },
+    "name" : "datetime_now"
+  }, {
+    "description" : "日期加减计算，在当前日期基础上增加或减少指定天数/月数",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "days" : {
+          "description" : "天数，正数表示未来，负数表示过去",
+          "type" : "integer"
+        },
+        "format" : {
+          "description" : "输出格式，默认 yyyy-MM-dd",
+          "type" : "string"
+        },
+        "months" : {
+          "description" : "月数，正数表示未来，负数表示过去",
+          "type" : "integer"
+        }
+      },
+      "required" : [ "days", "months", "format" ],
+      "type" : "object"
+    },
+    "name" : "datetime_calc"
+  }, {
+    "description" : "计算两个日期之间的差值（天数/小时数/分钟数）",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties" : false,
+      "properties" : {
+        "endDate" : {
+          "description" : "结束日期，格式 yyyy-MM-dd",
+          "type" : "string"
+        },
+        "startDate" : {
+          "description" : "开始日期，格式 yyyy-MM-dd",
+          "type" : "string"
+        },
+        "unit" : {
+          "description" : "单位：days（天）/ hours（小时）/ minutes（分钟），默认 days",
+          "type" : "string"
+        }
+      },
+      "required" : [ "startDate", "endDate", "unit" ],
+      "type" : "object"
+    },
+    "name" : "datetime_diff"
+  } ],
+  "version" : "1.0.0"
+}

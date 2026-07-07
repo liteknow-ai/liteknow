@@ -1,0 +1,92 @@
+.container {
+  width: 320px;
+  max-height: 420px;
+  display: flex;
+  flex-direction: column;
+}
+
+.searchInput {
+  margin-bottom: 8px;
+}
+
+.tabs {
+  flex: 1;
+  overflow: hidden;
+  :global {
+    .ant-tabs-nav {
+      margin-bottom: 8px;
+    }
+    .ant-tabs-content-holder {
+      overflow: hidden;
+    }
+    .ant-tabs-content {
+      height: 100%;
+    }
+    .ant-tabs-tabpane {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+  }
+}
+
+.list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.listItem {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 8px 12px !important;
+  transition: background 0.2s;
+  margin-bottom: 2px;
+
+  &:hover {
+    background: var(--ant-color-fill-secondary, #f5f5f5);
+  }
+}
+
+.listItemActive {
+  background: var(--ant-color-primary-bg, #e6f4ff);
+}
+
+.itemContent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+
+.itemIcon {
+  font-size: 16px;
+  margin-top: 2px;
+  color: var(--ant-color-text-secondary, #999);
+}
+
+.itemInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemTitle {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.activeTag {
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.itemSubtitle {
+  font-size: 12px;
+  color: var(--ant-color-text-secondary, #999);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

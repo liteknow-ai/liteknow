@@ -1,0 +1,22 @@
+# ============================================================
+# Query改写类型权重配置
+# ============================================================
+#
+# 用于 Query Rewriter 评估改写策略的优先级
+# 权重越高，该类型改写优先执行
+# ============================================================
+
+weights:
+  normalization: 0.9      # 形式标准化 - 最高优先级
+  reference_resolution: 0.85  # 引用解析
+  dimension_split: 0.7    # 维度拆分
+  synonym_expansion: 0.5  # 同义扩查
+  constraint_completion: 0.6  # 约束补全
+
+# 改写类型描述
+descriptions:
+  normalization: "形式标准化 - 将口语、缩写转为正式表述"
+  reference_resolution: "引用解析 - 解析'那个'、'上次'等模糊引用"
+  dimension_split: "维度拆分 - 将多维度问题拆分为子问题"
+  synonym_expansion: "同义扩查 - 扩展业务同义词提高召回"
+  constraint_completion: "约束补全 - 补充隐含的约束条件"
