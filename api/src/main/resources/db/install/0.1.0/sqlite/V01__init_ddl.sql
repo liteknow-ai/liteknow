@@ -834,6 +834,25 @@ CREATE TABLE open_platform_access_log (
     created_at TEXT DEFAULT (datetime('now', 'localtime'))                  -- 创建时间
 );
 
+DROP TABLE IF EXISTS skill_git_repo;
+CREATE TABLE skill_git_repo (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,                    -- 主键 ID
+    name              TEXT    NOT NULL,                                     -- 仓库显示名称
+    url               TEXT    NOT NULL,                                     -- Git 仓库地址
+    branch            TEXT    DEFAULT NULL,                                 -- 分支（为空则默认 main）
+    conflict_strategy TEXT    DEFAULT NULL,                                 -- 冲突策略: skip/override/rename
+    enabled           INTEGER NOT NULL DEFAULT 1,                          -- 是否启用：1-启用，0-停用
+    description       TEXT    DEFAULT NULL,                                 -- 描述
+    last_sync_status  TEXT    DEFAULT NULL,                                 -- 最近同步状态: success/error
+    last_sync_message TEXT    DEFAULT NULL,                                 -- 最近同步消息
+    last_sync_at      TEXT    DEFAULT NULL,                                 -- 最近同步时间
+    created_by        INTEGER DEFAULT NULL,                                 -- 创建者 ID
+    updated_by        INTEGER DEFAULT NULL,                                 -- 更新者 ID
+    created_at        TEXT    NOT NULL DEFAULT (datetime('now','localtime')), -- 创建时间
+    updated_at        TEXT    NOT NULL DEFAULT (datetime('now','localtime')), -- 更新时间
+    UNIQUE (url)
+);
+
 -- ============================================================
 -- 索引
 -- ============================================================
@@ -1509,4 +1528,5 @@ CREATE INDEX IF NOT EXISTS idx_ai_agent_interaction_agent ON ai_agent_interactio
 CREATE INDEX IF NOT EXISTS idx_ai_agent_interaction_user ON ai_agent_interaction(user_id);
 CREATE INDEX IF NOT EXISTS idx_expert_team_exec_log_team ON agent_expert_team_exec_log(team_id);
 CREATE INDEX IF NOT EXISTS idx_expert_team_exec_log_session ON agent_expert_team_exec_log(session_id);
+CREATE INDEX IF NOT EXISTS idx_skill_git_repo_enabled ON skill_git_repo(enabled);
 

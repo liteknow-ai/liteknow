@@ -108,6 +108,10 @@ export function getSkill(id: number) {
   return get<McpSkill>(`/skill/${id}`);
 }
 
+export function getSkillReadme(id: number) {
+  return get<string>(`/skill/${id}/readme`);
+}
+
 export function createSkill(data: Partial<McpSkill>) {
   return post<McpSkill>('/skill', data);
 }

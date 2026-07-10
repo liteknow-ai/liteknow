@@ -91,6 +91,17 @@ VALUES (1, '每日新闻简报', '自动抓取并整理每日热门资讯', '信
        (5, '客户生日祝福', '客户生日自动发送祝福消息', '客户关系', '客户,生日,祝福', '今天是以下客户的生日', 'bell', '#fff1f0', '#f5222d', 0, 'active'),
        (6, '代码审查助手', '自动审查PR代码质量并给出建议', '开发工具', '代码,审查,PR,质量', '请审查以下代码变更', 'code', '#e6fffb', '#13c2c2', 0, 'active');
 
+-- 模型服务商（模型管理的"快速添加"模式下使用）
+INSERT OR IGNORE INTO model_provider (id, name, type, default_endpoint, default_models, sort_order, enabled, created_at, updated_at) VALUES
+('openai', 'OpenAI', 'api', 'https://api.openai.com/v1', '["gpt-5","gpt-5-mini","gpt-5-nano","gpt-4.1","gpt-4.1-mini","gpt-4o","gpt-4o-mini"]', 1, 1, datetime('now','localtime'), datetime('now','localtime')),
+('deepseek', 'DeepSeek', 'api', 'https://api.deepseek.com', '["deepseek-v4-flash","deepseek-v4-pro","deepseek-chat","deepseek-reasoner"]', 2, 1, datetime('now','localtime'), datetime('now','localtime')),
+('qwen', '阿里通义千问', 'api', 'https://dashscope.aliyuncs.com/compatible-mode/v1', '["qwen3.7-max","qwen3-max-thinking","qwen3.7-plus","qwen3.6-flash","qwen2.5-72b-instruct","qwen2.5-32b-instruct","qwen2.5-14b-instruct","qwen2.5-7b-instruct"]', 3, 1, datetime('now','localtime'), datetime('now','localtime')),
+('zhipu', '智谱GLM', 'api', 'https://open.bigmodel.cn/api/paas/v4', '["glm-5.2","glm-5.1","glm-5","glm-4-plus","glm-4-flash"]', 4, 1, datetime('now','localtime'), datetime('now','localtime')),
+('moonshot', '月之暗面Kimi', 'api', 'https://api.moonshot.cn/v1', '["kimi-k2.6-thinking","kimi-k2.6-instant","moonshot-v1-128k","moonshot-v1-32k"]', 5, 1, datetime('now','localtime'), datetime('now','localtime')),
+('baidu', '百度文心一言', 'api', 'https://aip.baidubce.com', '["ernie-5.1","ernie-5.0","ernie-x1.1","ernie-4.5-turbo-128k","ernie-speed-pro-128k","ernie-lite-pro-128k"]', 6, 1, datetime('now','localtime'), datetime('now','localtime')),
+('siliconflow', '硅基流动', 'api', 'https://api.siliconflow.cn/v1', '["deepseek-ai/DeepSeek-V4","deepseek-ai/DeepSeek-V4-Flash","deepseek-ai/DeepSeek-R1","Qwen/Qwen3.7-Max","Qwen/Qwen3.6-Flash","Qwen/Qwen2.5-72B-Instruct","Qwen/Qwen2.5-32B-Instruct"]', 7, 1, datetime('now','localtime'), datetime('now','localtime')),
+('ollama', 'Ollama', 'local', 'http://localhost:11434', '[]', 8, 1, datetime('now','localtime'), datetime('now','localtime'));
+
 INSERT OR IGNORE INTO model_download_registry (model_id, name, engine, pull_name, disk_size_gb, ram_required_gb, vram_required_gb, supports_cpu, description, recommended_for, sort_order) VALUES
 ('qwen2.5-1.5b-ollama', 'Qwen2.5 1.5B', 'ollama', 'qwen2.5:1.5b', 1.1, 2, 2, 1, '阿里通义千问2.5 1.5B — 超轻量中文模型，极低配设备首选', '极低配设备,简单问答', 1),
 ('llama3.2-3b-ollama', 'Llama 3.2 3B', 'ollama', 'llama3.2:3b', 2.0, 4, 3, 1, 'Meta Llama 3.2 3B — 轻量高效，低配设备首选', '轻量对话,低配设备', 2),

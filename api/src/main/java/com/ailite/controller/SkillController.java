@@ -12,6 +12,7 @@ import com.ailite.model.entity.SkillVersion;
 import com.ailite.service.AiEmployeeService;
 import com.ailite.service.SkillService;
 import com.ailite.service.SkillBindingService;
+import com.ailite.service.SkillStorageService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @RestController
@@ -33,6 +35,7 @@ public class SkillController {
     private final SkillService skillService;
     private final AiEmployeeService agentService;
     private final SkillBindingService bindingService;
+    private final SkillStorageService skillStorageService;
 
     // ========== CRUD ==========
 
@@ -49,6 +52,12 @@ public class SkillController {
     @GetMapping("/{id}")
     public Result<Skill> detail(@PathVariable Long id) {
         return Result.success(skillService.getDetail(id));
+    }
+
+    @GetMapping("/{id}/readme")
+    public Result<String> getReadme(@PathVariable Long id) {
+        Optional<String> readme = skillStorageService.readSkillMarkdown(id);
+        return Result.success(readme.orElse(""));
     }
 
     @PostMapping

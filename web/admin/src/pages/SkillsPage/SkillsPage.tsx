@@ -8,8 +8,12 @@ import {
   DownloadIcon, Loader2Icon,
   InfoIcon, AlertCircleIcon,
   StarIcon, UploadIcon,
+  GitBranchIcon, Trash2Icon, Edit3Icon, PlayIcon, ChevronDownIcon,
+  EyeIcon, FileCodeIcon,
 } from 'lucide-react';
 import { PageHeader, EmptyState } from '@/components/shared';
+import { Streamdown } from '@/components/ui/streamdown';
+import { codeToHtml } from '@/lib/shiki';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -26,6 +30,9 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Table, TableHeader, TableBody, TableHead, TableRow, TableCell,
+} from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
@@ -35,10 +42,15 @@ import {
   getSkillTools, bindSkillTools, getSkillVersions, rollbackSkill,
   listMarketSkills, installMarketSkill,
   exportSkillPackage, importSkillPackage,
+  getSkillReadme,
   type McpSkill, type McpSkillTool, type McpSkillVersion,
   type MarketSkill, type ValidationIssue,
 } from '@/api/skills';
 import { listMyTools, type McpMyTool } from '@/api/mcp';
+import {
+  listGitRepos, createGitRepo, updateGitRepo, deleteGitRepo, syncAllRepos,
+  type SkillGitRepo, type GitSyncResult,
+} from '@/api/git-repo';
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 0.1 } },
@@ -90,6 +102,15 @@ const CATEGORY_ICON: Record<string, string> = {
   code: '💻',
   analysis: '📈',
 };
+
+function parseTags(tags?: string) {
+  if (!tags) return [];
+  try {
+    return JSON.parse(tags);
+  } catch {
+    return tags.split(',').map(t => t.trim()).filter(Boolean);
+  }
+}
 
 function UploadImportDialog({ open, onOpenChange, onConfirm, loading }: {
   open: boolean;
@@ -208,6 +229,7 @@ export default function SkillsPage() {
   const [installing, setInstalling] = useState<string | null>(null);
   const [selectedHubSkill, setSelectedHubSkill] = useState<MarketSkill | null>(null);
   const [showHubDetail, setShowHubDetail] = useState(false);
+  const [showDetail, setShowDetail] = useState<McpSkill | null>(null);
 
   const pageSize = 20;
 
@@ -359,15 +381,6 @@ export default function SkillsPage() {
     setShowHubDetail(true);
   };
 
-  const parseTags = (tags?: string) => {
-    if (!tags) return [];
-    try {
-      return JSON.parse(tags);
-    } catch {
-      return tags.split(',').map(t => t.trim()).filter(Boolean);
-    }
-  };
-
   const filteredHub = hubCategory
     ? hubSkills.filter(s => s.category === hubCategory)
     : hubSkills;
@@ -487,6 +500,9 @@ export default function SkillsPage() {
                               <DropdownMenuItem onClick={() => handleExport(skill)}>
                                 <DownloadIcon className="w-4 h-4 mr-2" />导出
                               </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => setShowDetail(skill)}>
+                                <InfoIcon className="w-4 h-4 mr-2" />详情
+                              </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => openEdit(skill)}>编辑</DropdownMenuItem>
                               <DropdownMenuItem onClick={() => setShowTools(skill)}>工具关联</DropdownMenuItem>
                               <DropdownMenuItem onClick={() => setShowVersions(skill)}>版本历史</DropdownMenuItem>
@@ -571,6 +587,9 @@ export default function SkillsPage() {
                 </button>
               ))}
             </div>
+
+            {/* Git 仓库管理 */}
+            <GitRepoSection />
 
             {/* 加载中 */}
             {hubLoading && (
@@ -778,6 +797,9 @@ export default function SkillsPage() {
         </DialogContent>
       </Dialog>
 
+      {/* 详情 Dialog */}
+      <SkillDetailDialog skill={showDetail} onClose={() => setShowDetail(null)} />
+
       {/* 工具关联 Dialog */}
       <SkillToolsDialog skill={showTools} onClose={() => { setShowTools(null); fetchSkills(); }} />
 
@@ -949,6 +971,281 @@ function SkillToolsDialog({ skill, onClose }: { skill: McpSkill | null; onClose:
   );
 }
 
+function GitRepoSection() {
+  const [repos, setRepos] = useState<SkillGitRepo[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<SkillGitRepo | null>(null);
+  const [form, setForm] = useState<Partial<SkillGitRepo>>({ name: '', url: '', branch: '', conflictStrategy: '', description: '', enabled: 1 });
+  const [saving, setSaving] = useState(false);
+  const [syncResults, setSyncResults] = useState<GitSyncResult[] | null>(null);
+
+  const fetchRepos = async () => {
+    if (!expanded) return;
+    setLoading(true);
+    try {
+      const data = await listGitRepos();
+      setRepos(data);
+    } catch (e: any) {
+      toast.error(e.message || '加载失败');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { if (expanded) fetchRepos(); }, [expanded]);
+
+  const openCreate = () => {
+    setForm({ name: '', url: '', branch: '', conflictStrategy: '', description: '', enabled: 1 });
+    setEditing(null);
+    setShowForm(true);
+  };
+
+  const openEdit = (repo: SkillGitRepo) => {
+    setForm({
+      name: repo.name,
+      url: repo.url,
+      branch: repo.branch || '',
+      conflictStrategy: repo.conflictStrategy || '',
+      description: repo.description || '',
+      enabled: repo.enabled,
+    });
+    setEditing(repo);
+    setShowForm(true);
+  };
+
+  const handleSave = async () => {
+    if (!form.name || !form.url) { toast.error('请填写仓库名称和地址'); return; }
+    setSaving(true);
+    try {
+      if (editing) {
+        await updateGitRepo(editing.id!, form);
+        toast.success('更新成功');
+      } else {
+        await createGitRepo(form);
+        toast.success('创建成功');
+      }
+      setShowForm(false);
+      setForm({ name: '', url: '', branch: '', conflictStrategy: '', description: '', enabled: 1 });
+      setEditing(null);
+      fetchRepos();
+    } catch (e: any) { toast.error(e.message || '保存失败'); } finally { setSaving(false); }
+  };
+
+  const handleDelete = async (repo: SkillGitRepo) => {
+    if (!confirm(`确定删除仓库「${repo.name}」？`)) return;
+    try {
+      await deleteGitRepo(repo.id!);
+      toast.success('删除成功');
+      fetchRepos();
+    } catch (e: any) { toast.error(e.message || '删除失败'); }
+  };
+
+  const handleSyncAll = async () => {
+    setSyncing(true);
+    setSyncResults(null);
+    try {
+      const results = await syncAllRepos();
+      setSyncResults(results);
+      const failCount = results.filter(r => r.status !== 'success').length;
+      if (failCount === 0) {
+        toast.success(`全部同步完成，共导入 ${results.reduce((s, r) => s + r.imported, 0)} 个技能`);
+      } else {
+        toast.warning(`${results.length} 个仓库同步完成，${failCount} 个失败`);
+      }
+      fetchRepos();
+    } catch (e: any) { toast.error(e.message || '同步失败'); } finally { setSyncing(false); }
+  };
+
+  const statusBadge = (status?: string) => {
+    if (!status) return <span className="text-muted-foreground text-xs">未同步</span>;
+    return status === 'success'
+      ? <Badge variant="default" className="bg-emerald-600 text-xs">成功</Badge>
+      : <Badge variant="destructive" className="text-xs">失败</Badge>;
+  };
+
+  return (
+    <div className="rounded-lg border border-border/60 bg-card">
+      {/* Header */}
+      <div
+        className="flex items-center justify-between px-4 py-3 cursor-pointer select-none hover:bg-accent/30 transition-colors"
+        onClick={() => setExpanded(!expanded)}
+      >
+        <div className="flex items-center gap-2">
+          <ChevronDownIcon className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${expanded ? '' : '-rotate-90'}`} />
+          <GitBranchIcon className="w-4 h-4 text-muted-foreground" />
+          <span className="text-sm font-medium">Git 仓库管理</span>
+          {repos.length > 0 && (
+            <Badge variant="secondary" className="text-[10px] h-4 px-1.5">{repos.length}</Badge>
+          )}
+        </div>
+        {expanded && (
+          <div className="flex items-center gap-1.5" onClick={e => e.stopPropagation()}>
+            <Button variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={handleSyncAll} disabled={syncing}>
+              {syncing ? <Loader2Icon className="w-3 h-3 animate-spin" /> : <PlayIcon className="w-3 h-3" />}
+              {syncing ? '同步中...' : '同步全部'}
+            </Button>
+            <Button size="sm" className="h-7 text-xs gap-1" onClick={openCreate}>
+              <PlusIcon className="w-3 h-3" />添加仓库
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {/* Content */}
+      {expanded && (
+        <div className="border-t border-border/60 p-4 space-y-3">
+          {/* Sync Results */}
+          {syncResults && syncResults.length > 0 && (
+            <div className="rounded-md bg-muted/50 p-3 space-y-1.5">
+              <p className="text-xs font-medium text-muted-foreground">同步结果</p>
+              {syncResults.map(r => (
+                <div key={r.repoUrl} className="flex items-center gap-2 text-xs">
+                  <Badge variant={r.status === 'success' ? 'default' : 'destructive'} className="text-[10px] h-4 px-1.5">
+                    {r.status === 'success' ? '成功' : '失败'}
+                  </Badge>
+                  <span className="font-mono text-muted-foreground truncate max-w-[260px]">{r.repoUrl}</span>
+                  <span className="text-muted-foreground shrink-0">
+                    导入 {r.imported} / 跳过 {r.skipped}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Repo Table */}
+          {loading ? (
+            <div className="flex justify-center py-8">
+              <Loader2Icon className="w-5 h-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : repos.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              <GitBranchIcon className="w-8 h-8 mx-auto mb-2 opacity-30" />
+              <p className="text-sm">暂无仓库</p>
+              <p className="text-xs mt-1">添加 Git 仓库以同步技能包</p>
+              <Button variant="outline" size="sm" className="mt-3 h-7 text-xs" onClick={openCreate}>
+                <PlusIcon className="w-3 h-3 mr-1" />添加仓库
+              </Button>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>名称</TableHead>
+                  <TableHead>仓库地址</TableHead>
+                  <TableHead>分支</TableHead>
+                  <TableHead>状态</TableHead>
+                  <TableHead>最近同步</TableHead>
+                  <TableHead className="text-right">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {repos.map(repo => (
+                  <TableRow key={repo.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <GitBranchIcon className="w-3.5 h-3.5 text-primary shrink-0" />
+                        <div>
+                          <span className="text-sm font-medium">{repo.name}</span>
+                          {repo.description && (
+                            <p className="text-xs text-muted-foreground truncate max-w-[160px]">{repo.description}</p>
+                          )}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <span className="text-xs font-mono text-muted-foreground truncate max-w-[200px] inline-block align-middle">{repo.url}</span>
+                    </TableCell>
+                    <TableCell><span className="text-xs">{repo.branch || 'main'}</span></TableCell>
+                    <TableCell>
+                      <Badge variant={repo.enabled ? 'default' : 'secondary'} className="text-[10px] h-5 px-1.5">
+                        {repo.enabled ? '启用' : '停用'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        {statusBadge(repo.lastSyncStatus)}
+                        {repo.lastSyncAt && <span className="text-xs text-muted-foreground">{new Date(repo.lastSyncAt).toLocaleString('zh-CN')}</span>}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button variant="ghost" size="icon" className="w-7 h-7" onClick={() => openEdit(repo)} title="编辑">
+                          <Edit3Icon className="w-3.5 h-3.5" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="w-7 h-7 text-destructive" onClick={() => handleDelete(repo)} title="删除">
+                          <Trash2Icon className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+
+          {/* Add / Edit Dialog */}
+          <Dialog open={showForm} onOpenChange={v => { if (!v) { setShowForm(false); setEditing(null); setForm({ name: '', url: '', branch: '', conflictStrategy: '', description: '', enabled: 1 }); } }}>
+            <DialogContent className="max-w-lg">
+              <DialogHeader>
+                <DialogTitle>{editing ? '编辑仓库' : '添加仓库'}</DialogTitle>
+                <DialogDescription>{editing ? '修改 Git 仓库配置' : '添加一个新的 Git 技能仓库'}</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-2">
+                <div className="space-y-2">
+                  <Label>仓库名称 *</Label>
+                  <Input value={form.name || ''} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="如 官方技能包" />
+                </div>
+                <div className="space-y-2">
+                  <Label>仓库地址 *</Label>
+                  <Input value={form.url || ''} onChange={e => setForm({ ...form, url: e.target.value })} placeholder="如 https://github.com/user/skills.git" />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>分支</Label>
+                    <Input value={form.branch || ''} onChange={e => setForm({ ...form, branch: e.target.value })} placeholder="默认 main" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>冲突策略</Label>
+                    <Select value={form.conflictStrategy || ''} onValueChange={v => setForm({ ...form, conflictStrategy: v || undefined })}>
+                      <SelectTrigger className="h-9">
+                        <SelectValue placeholder="默认" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">默认</SelectItem>
+                        <SelectItem value="skip">跳过（skip）</SelectItem>
+                        <SelectItem value="override">覆盖（override）</SelectItem>
+                        <SelectItem value="rename">重命名（rename）</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>描述</Label>
+                  <Input value={form.description || ''} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="仓库用途说明" />
+                </div>
+                <div className="flex items-center gap-2">
+                  <input type="checkbox" id="repo-enabled" className="w-4 h-4 rounded border-border" checked={form.enabled === 1} onChange={e => setForm({ ...form, enabled: e.target.checked ? 1 : 0 })} />
+                  <Label htmlFor="repo-enabled" className="text-sm cursor-pointer">启用</Label>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => { setShowForm(false); setEditing(null); setForm({ name: '', url: '', branch: '', conflictStrategy: '', description: '', enabled: 1 }); }} disabled={saving}>取消</Button>
+                <Button onClick={handleSave} disabled={saving}>
+                  {saving && <Loader2Icon className="w-4 h-4 animate-spin mr-2" />}
+                  {editing ? '保存' : '创建'}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SkillVersionsDialog({ skill, onClose }: { skill: McpSkill | null; onClose: () => void }) {
   const [versions, setVersions] = useState<McpSkillVersion[]>([]);
   const [loading, setLoading] = useState(false);
@@ -999,6 +1296,144 @@ function SkillVersionsDialog({ skill, onClose }: { skill: McpSkill | null; onClo
             ))}
           </div>
         )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** 去除 Markdown 中 --- 之间的 YAML front matter */
+function stripFrontMatter(md: string): string {
+  return md.replace(/^\s*---[\s\S]*?---\s*/m, '').trim();
+}
+
+function SkillDetailDialog({ skill, onClose }: { skill: McpSkill | null; onClose: () => void }) {
+  const [viewMode, setViewMode] = useState<'preview' | 'code'>('preview');
+  const [readme, setReadme] = useState<string>('');
+  const [loading, setLoading] = useState(false);
+  const [highlightedCode, setHighlightedCode] = useState<string>('');
+  const [highlighting, setHighlighting] = useState(false);
+
+  useEffect(() => {
+    if (!skill) return;
+    setLoading(true);
+    setViewMode('preview');
+    getSkillReadme(skill.id!).then(setReadme).catch(() => setReadme('')).finally(() => setLoading(false));
+  }, [skill]);
+
+  useEffect(() => {
+    if (viewMode !== 'code' || !readme) {
+      setHighlightedCode('');
+      return;
+    }
+    setHighlighting(true);
+    codeToHtml(readme, { lang: 'markdown', theme: 'github-light' })
+      .then(setHighlightedCode)
+      .catch(() => setHighlightedCode(''))
+      .finally(() => setHighlighting(false));
+  }, [viewMode, readme]);
+
+  if (!skill) return null;
+
+  const previewContent = stripFrontMatter(readme);
+
+  return (
+    <Dialog open={!!skill} onOpenChange={v => { if (!v) onClose(); }}>
+      <DialogContent className="max-w-3xl max-h-[85vh] flex flex-col">
+        <DialogHeader>
+          <DialogTitle>{skill.displayName || skill.name}</DialogTitle>
+          <DialogDescription>SKILL.md — {skill.name}</DialogDescription>
+        </DialogHeader>
+
+        {/* 视图切换 — 固定在内容区右上角，始终可见 */}
+        <div className="relative px-6">
+          <div className="absolute right-0 top-0 z-10 flex items-center border rounded-md p-0.5 bg-background/95 shadow-sm">
+            <button
+              className={`p-1.5 rounded transition-colors ${viewMode === 'preview' ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+              onClick={() => setViewMode('preview')}
+              title="预览"
+            >
+              <EyeIcon className="w-4 h-4" />
+            </button>
+            <button
+              className={`p-1.5 rounded transition-colors ${viewMode === 'code' ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+              onClick={() => setViewMode('code')}
+              title="代码"
+            >
+              <FileCodeIcon className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="flex justify-center py-12">
+            <Loader2Icon className="w-6 h-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : viewMode === 'preview' ? (
+          /* ===== 预览模式 ===== */
+          <div className="flex-1 overflow-y-auto min-h-0 space-y-4 px-6">
+            {/* 基本信息 */}
+            <div className="flex items-start gap-3">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-2xl shrink-0">
+                <LayersIcon className="w-6 h-6 text-primary" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h2 className="text-base font-semibold leading-tight">{skill.displayName || skill.name}</h2>
+                <p className="text-xs text-muted-foreground mt-0.5 font-mono">{skill.name}</p>
+                <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground">
+                  <span>v{skill.version}</span>
+                  {skill.category && <span>{skill.category}</span>}
+                </div>
+              </div>
+            </div>
+
+            {/* 描述 */}
+            {skill.description && (
+              <p className="text-sm text-muted-foreground leading-relaxed">{skill.description}</p>
+            )}
+
+            {/* 标签 */}
+            {parseTags(skill.tags).length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {parseTags(skill.tags).map((tag: string) => (
+                  <Badge key={tag} variant="outline" className="text-xs">{tag}</Badge>
+                ))}
+              </div>
+            )}
+
+            {/* README 内容 — 去除 front matter 后渲染 */}
+            {previewContent ? (
+              <Streamdown streaming={false} className="text-sm">
+                {previewContent}
+              </Streamdown>
+            ) : (
+              <div className="text-sm text-muted-foreground py-4 text-center">暂无 SKILL.md 内容</div>
+            )}
+          </div>
+        ) : (
+          /* ===== 代码模式 ===== */
+          <div className="flex-1 overflow-y-auto min-h-0 px-6">
+            {highlighting ? (
+              <div className="flex justify-center py-12">
+                <Loader2Icon className="w-6 h-6 animate-spin text-muted-foreground" />
+              </div>
+            ) : highlightedCode ? (
+              <div
+                className="text-xs border rounded-lg overflow-hidden"
+                dangerouslySetInnerHTML={{ __html: highlightedCode }}
+              />
+            ) : readme ? (
+              <pre className="text-xs font-mono bg-muted/30 border rounded-lg p-4 overflow-x-auto whitespace-pre-wrap leading-relaxed">
+                {readme}
+              </pre>
+            ) : (
+              <div className="text-sm text-muted-foreground py-4 text-center">暂无 SKILL.md 内容</div>
+            )}
+          </div>
+        )}
+
+        <DialogFooter className="border-t pt-2 mt-2">
+          <Button variant="outline" onClick={() => onClose()}>关闭</Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

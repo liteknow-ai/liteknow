@@ -839,6 +839,25 @@ CREATE TABLE open_platform_access_log (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='开放平台访问日志表';
 
+DROP TABLE IF EXISTS skill_git_repo;
+CREATE TABLE skill_git_repo (
+    id                BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY COMMENT '主键 ID',
+    name              VARCHAR(200) NOT NULL COMMENT '仓库显示名称',
+    url               VARCHAR(500) NOT NULL COMMENT 'Git 仓库地址',
+    branch            VARCHAR(100) DEFAULT NULL COMMENT '分支（为空则默认 main）',
+    conflict_strategy VARCHAR(20)  DEFAULT NULL COMMENT '冲突策略: skip/override/rename',
+    enabled           TINYINT      NOT NULL DEFAULT 1 COMMENT '是否启用：1-启用，0-停用',
+    description       TEXT         DEFAULT NULL COMMENT '描述',
+    last_sync_status  VARCHAR(20)  DEFAULT NULL COMMENT '最近同步状态: success/error',
+    last_sync_message VARCHAR(500) DEFAULT NULL COMMENT '最近同步消息',
+    last_sync_at      DATETIME     DEFAULT NULL COMMENT '最近同步时间',
+    created_by        BIGINT       DEFAULT NULL COMMENT '创建者 ID',
+    updated_by        BIGINT       DEFAULT NULL COMMENT '更新者 ID',
+    created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    UNIQUE KEY uk_skill_git_repo_url (url)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Git 技能仓库配置';
+
 -- ============================================================
 -- 索引
 -- ============================================================
@@ -1523,3 +1542,5 @@ CREATE INDEX idx_ai_agent_interaction_agent ON ai_agent_interaction(agent_id);
 CREATE INDEX idx_ai_agent_interaction_user ON ai_agent_interaction(user_id);
 CREATE INDEX idx_expert_team_exec_log_team ON agent_expert_team_exec_log(team_id);
 CREATE INDEX idx_expert_team_exec_log_session ON agent_expert_team_exec_log(session_id);
+
+CREATE INDEX idx_skill_git_repo_enabled ON skill_git_repo(enabled);
